@@ -27,7 +27,7 @@
   function reset() { logSize = config.logSize.initial; logCheck = config.logCheck.initial; logInput = config.logInputMB.initial; confidence = config.confidence.initial; noise = config.errorPerIteration.initial; }
 </script>
 
-<div class="lab-grid">
+<div class="lab-grid cost-lab">
   <section class="bench price-bench" aria-label={t.chart}>
     <p class="eyebrow">{t.label}</p><h2>{t.title}</h2><p class="muted small">{t.selection}</p>
     <div class="race">
@@ -73,5 +73,26 @@
   .winner-mark { width: 14px; color: var(--machine); }.verdict { padding: 20px 0; margin-top: 8px; }.verdict > span { color: var(--muted); font-size: .75rem; }.verdict > strong { display: block; font-size: 1.65rem; font-weight: 550; margin: 5px 0 10px; }.verdict p { font-size: .85rem; }
   .cost-breakdown { border-top: 1px solid var(--line); padding-top: 18px; }.cost-parts { display: flex; flex-wrap: wrap; gap: 16px 24px; padding: 16px 0; }.cost-parts span { display: block; color: var(--muted); font-size: .7rem; }.cost-parts strong { font-size: .82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
   dl { margin: 0; display: grid; gap: 6px; font-size: .75rem; }dl > div { display: flex; justify-content: space-between; gap: 12px; }dt { color: var(--muted); }dd { margin: 0; font-variant-numeric: tabular-nums; }.preset-list { display: flex; flex-wrap: wrap; gap: 7px; }.preset-list button { font-size: .75rem; padding: .5rem .65rem; }
-  @media(max-width:540px) { .lane { gap: 9px; padding: 11px 9px; }.machine-icon { width: 32px; height: 32px; font-size: 18px; }.lane-heading { font-size: .72rem; gap: 4px; }.winner-mark { display: none; }.verdict > strong { font-size: 1.35rem; } }
+  @media (max-width: 560px) {
+    .lane { display: grid; grid-template-columns: 40px minmax(0, 1fr) 16px; gap: 10px; padding: 12px; min-height: 72px; }
+    .lane-heading { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .lane-heading > span { font-size: .9375rem; }
+    .winner-mark { width: 16px; }
+    .verdict > span { font-size: .875rem; }
+    .verdict > strong { font-size: 1.35rem; }
+    .verdict p, .small { font-size: .9375rem; }
+    .cost-parts { display: grid; gap: 12px; }
+    .cost-parts > div, dl > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: baseline; gap: 12px; }
+    .cost-parts span, dl { font-size: .875rem; }
+    .cost-parts strong, dd { font-size: 1rem; text-align: end; overflow-wrap: anywhere; }
+    dl { gap: 12px; }
+    .preset-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .cost-lab .button { width: 100%; min-height: 48px; padding: .7rem .75rem; font-size: 1rem; white-space: normal; }
+    .control-label { min-width: 0; font-size: 1rem; }
+    .control-label > span { flex-wrap: wrap; gap: 4px 12px; }
+    .control-label output { margin-inline-start: auto; text-align: end; overflow-wrap: anywhere; }
+    input[type="range"] { width: 100%; min-width: 0; min-height: 48px; margin: 0; }
+    .science summary { min-height: 48px; padding-block: .65rem; font-size: .9375rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .time-track > span { transition: none; } }
 </style>

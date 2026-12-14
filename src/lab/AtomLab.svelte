@@ -225,6 +225,71 @@
       {#key readIndex}{#if readIndex > 0}<circle class="read-flash" cx="459" cy="326" r="12" />{/if}{/key}
     </svg>
 
+    <div class="mobile-apparatus" role="group" aria-label={t.atom.svgLabel}>
+      <div class="mobile-trap-heading"><span>{t.atom.trapNode}</span><strong>⁸⁷Rb</strong></div>
+      <svg class="mobile-hardware" viewBox="0 0 280 164" aria-hidden="true">
+        <defs>
+          <linearGradient id="atom-mobile-beam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--teal)" stop-opacity=".04" />
+            <stop offset=".6" stop-color="var(--teal)" stop-opacity=".2" />
+            <stop offset="1" stop-color="var(--teal)" stop-opacity=".03" />
+          </linearGradient>
+        </defs>
+        <path class="construction" d="M10 116H270M145 7V158" />
+        <path class="transport" d="M59 116H125" />
+        <g class="source" class:focused={stage === "source"}>
+          <rect x="9" y="94" width="50" height="44" rx="6" />
+          <path d="M18 105H49M18 115H43M18 125H35" />
+        </g>
+        <g class="cooling" class:focused={stage === "cooling"}>
+          <path d="M76 84L87 95M87 84L76 95M76 134L87 145M87 134L76 145M71 115H92" />
+        </g>
+        <g class:focused={stage === "trap"}>
+          <path class="mobile-trap-beam" d="M109 22Q125 91 142 116Q126 137 111 157H179Q164 137 148 116Q165 91 181 22Z" />
+          <ellipse class="trap-lens" cx="145" cy="22" rx="39" ry="8" />
+          <path class="trap-potential" d="M111 130Q145 170 179 130" />
+          {#if alive}
+            <circle class="mobile-core-glow" cx="145" cy="116" r="24" />
+            <circle class="atom-core" cx="145" cy="116" r="9" />
+            <circle class="atom-ring" cx="145" cy="116" r="16" />
+          {:else}
+            <circle class="empty-trap" cx="145" cy="116" r="15" />
+            <path class="empty-cross" d="M137 108L153 124M153 108L137 124" />
+          {/if}
+        </g>
+        <g class="pulse-control" class:focused={stage === "pulse"}>
+          <rect x="20" y="23" width="57" height="34" rx="6" />
+          <path d="M29 40q5 -16 10 0t10 0t10 0t10 0" />
+          <path class="pulse-wire" d="M77 40Q118 40 138 95" />
+        </g>
+        <path class="sensor-wire" d="M162 117H222" />
+        <g class="sensor" class:focused={stage === "readout"}>
+          <rect x="222" y="94" width="49" height="44" rx="6" />
+          <path d="M232 104L241 116L232 128" />
+          <circle cx="257" cy="116" r="4" />
+        </g>
+        {#key pulseIndex}{#if pulseIndex > 0}<circle class="pulse-flash mobile-pulse-flash" cx="145" cy="116" r="15" />{/if}{/key}
+        {#key readIndex}{#if readIndex > 0}<circle class="read-flash mobile-read-flash" cx="257" cy="116" r="10" />{/if}{/key}
+      </svg>
+      <div class="mobile-device-labels">
+        <button aria-label={`${t.atom.sourceNode}. ${t.common.prepareZero}`} onclick={() => { prepare(); stage = "source"; }}>{t.atom.sourceNode}</button>
+        <span class:absent={!alive}>{alive ? t.atom.atomNode : t.atom.absent}</span>
+        <button aria-label={`${t.atom.sensorNode}. ${alive ? t.atom.measure : t.atom.reloadMeasure}`} onclick={measureCurrent}>{t.atom.sensorNode}</button>
+      </div>
+      <div class="mobile-levels">
+        <p>{t.atom.levelCaption}</p>
+        <button class="mobile-level mobile-one" aria-label={`${t.common.prepareOne}. ${t.atom.oneLevel}`} onclick={() => { prepare(1); stage = "levels"; }}>
+          <span class="mobile-level-heading"><span>{t.atom.oneLevel}</span><strong>{alive ? pct(1 - p0) : "—"}</strong></span>
+          <span class="mobile-level-track" aria-hidden="true"><i style:width={`${alive ? (1 - p0) * 100 : 0}%`}></i></span>
+        </button>
+        <div class="mobile-energy-gap"><span>{t.atom.frequencyCaption}</span><strong>{precise.format(RB_APPARATUS.hyperfineFrequencyHz.value / 1e9)} {t.common.ghz}</strong></div>
+        <button class="mobile-level mobile-zero" aria-label={`${t.common.prepareZero}. ${t.atom.zeroLevel}`} onclick={() => { prepare(); stage = "levels"; }}>
+          <span class="mobile-level-heading"><span>{t.atom.zeroLevel}</span><strong>{alive ? pct(p0) : "—"}</strong></span>
+          <span class="mobile-level-track" aria-hidden="true"><i style:width={`${alive ? p0 * 100 : 0}%`}></i></span>
+        </button>
+      </div>
+    </div>
+
     <div class="stage-explanation" aria-live="polite"><strong>{t.atom.stages[stage].title}</strong><p>{t.atom.stages[stage].body}</p></div>
     <div class="control-row main-actions">
       <button class="button primary" onclick={applyPulse}>{t.atom.apply}<span aria-hidden="true"> <ArrowIcon /></span></button>
@@ -315,6 +380,28 @@
 </div>
 
 <style>
+  .mobile-apparatus { display:none; }
+  .mobile-trap-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:.84rem; color:var(--muted); }
+  .mobile-trap-heading strong { color:var(--amber); font-size:1.05rem; font-weight:550; }
+  .mobile-hardware { display:block; width:100%; max-width:320px; margin:10px auto 0; }
+  .mobile-trap-beam { fill:url(#atom-mobile-beam); }
+  .mobile-core-glow { fill:var(--amber); opacity:.12; }
+  .mobile-hardware .cooling.focused { stroke-width:3.5; }
+  .mobile-apparatus .mobile-pulse-flash { transform-origin:145px 116px; }
+  .mobile-apparatus .mobile-read-flash { transform-origin:257px 116px; }
+  .mobile-device-labels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:center; margin:2px 0 16px; }
+  .mobile-device-labels button { min-width:0; min-height:48px; padding:6px; border:1px solid var(--line); background:var(--paper); color:var(--ink); font-size:.8rem; line-height:1.4; white-space:normal; overflow-wrap:anywhere; }
+  .mobile-device-labels > span { text-align:center; color:var(--amber); font-size:.84rem; line-height:1.5; }
+  .mobile-device-labels > span.absent { color:var(--muted); }
+  .mobile-levels > p { font-size:.82rem; color:var(--muted); margin:0 0 10px; }
+  .mobile-level { display:grid; gap:12px; width:100%; min-width:0; min-height:66px; padding:12px; text-align:left; background:var(--paper); border:1px solid var(--line); border-left:3px solid var(--level-color); }
+  .mobile-one { --level-color:var(--purple); }.mobile-zero { --level-color:var(--teal); }
+  .mobile-level-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 12px; font-size:.85rem; }
+  .mobile-level-heading strong { font-size:.95rem; font-weight:550; color:var(--level-color); font-variant-numeric:tabular-nums; }
+  .mobile-level-track { display:block; height:5px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .mobile-level-track i { display:block; height:100%; background:var(--level-color); }
+  .mobile-energy-gap { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:10px 0; padding-left:12px; border-left:1px solid var(--line); font-size:.75rem; line-height:1.5; color:var(--muted); }
+  .mobile-energy-gap strong { flex:none; font-size:.85rem; color:var(--ink); font-weight:500; font-variant-numeric:tabular-nums; }
   .bench-top { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:18px; }
   .bench-top .eyebrow { color:var(--amber); font-size:1.05rem; letter-spacing:0; }
   .apparatus-note { font-size:.69rem; color:var(--muted); text-align:right; }
@@ -406,14 +493,23 @@
   .basis-buttons .active { border-color:var(--teal); color:var(--teal); background:var(--panel); }
   .science h3 { margin:18px 0 12px; }
   @media (max-width:540px) {
-    .bench-top { margin-bottom:13px; }.apparatus-note { font-size:.63rem; }
-    .stage-tabs { gap:2px; }.stage-tabs button { padding:5px 3px; flex:none; min-width:62px; }
-    .atom-apparatus { margin:14px -5px 8px; width:calc(100% + 10px); max-width:none; }
-    .stage-explanation { min-height:unset; font-size:.78rem; padding:12px; }
-    .main-actions .button { flex-basis:100%; }
+    .bench-top { margin-bottom:16px; align-items:flex-start; }.apparatus-note { font-size:.75rem; max-width:180px; }
+    .stage-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; overflow:visible; }
+    .stage-tabs button { display:flex; align-items:center; gap:7px; padding:10px 8px; min-width:0; min-height:48px; font-size:.84rem; text-align:left; line-height:1.4; }
+    .stage-tabs button span { margin:0; font-size:.68rem; flex:none; }
+    .atom-apparatus { display:none; }.mobile-apparatus { display:block; margin:18px 0; }
+    .stage-explanation { min-height:unset; font-size:.85rem; padding:12px; }
+    .main-actions .button { flex-basis:100%; font-size:.88rem; min-height:48px; }
     .state-strip { grid-template-columns:1fr; }.live-state { border-right:0; padding-right:0; }.recipe-preview { padding-left:0; border-top:1px solid var(--line); }
-    .live-state .microcopy { max-width:260px; margin-inline:auto; }.coordinates { max-width:220px; margin:auto; }
-    .status { min-height:0; }.last-record { font-size:.68rem; }
+    .state-title { font-size:.88rem; }.live-state .microcopy { max-width:300px; margin-inline:auto; }.coordinates { max-width:240px; margin:auto; font-size:.86rem; }
+    .microcopy { font-size:.82rem !important; }.status { min-height:0; font-size:.84rem; }.last-record { font-size:.8rem; flex-wrap:wrap; }
+    .probability-row { grid-template-columns:54px minmax(0,1fr) 60px; font-size:.82rem; }.probability-track { height:9px; }
+    .series-counts span { font-size:.8rem; }.batch-button { min-height:48px; font-size:.86rem; white-space:normal; }
+    .control-label > span { flex-wrap:wrap; align-items:baseline; gap:4px 12px; font-size:.87rem; }.control-label output { margin-left:auto; }
+    input[type="range"] { min-height:44px; }
+    .presets button,.basis-buttons button { min-height:48px; font-size:.86rem; }
+    .pulse-angle { font-size:.84rem; }.record-warning { font-size:.84rem; }
+    .science > summary { min-height:44px; }.science a { display:inline-block; min-height:44px; padding-block:8px; }
   }
   @media (prefers-reduced-motion:reduce) { .pulse-flash,.read-flash { animation:none; opacity:0; }.probability-track i { transition:none; } }
 </style>

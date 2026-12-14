@@ -247,8 +247,8 @@
     <section class="controls" aria-label={t.pair.operation}>
       <p class="control-label">{t.pair.operation}</p>
       <button type="button" class="button secondary" onclick={() => selectPreparation("zero")}>{fill(t.pair.prepareZero, { state: notation.pairZero })}</button>
-      <div class="control-row"><button type="button" class="button secondary" onclick={() => applyGate("ha")}>{t.pair.hadamardA}</button><button type="button" class="button secondary" onclick={() => applyGate("hb")}>{t.pair.hadamardB}</button></div>
-      <div class="control-row"><button type="button" class="button secondary" onclick={() => applyGate("cnot")}>{t.pair.cnot}</button><button type="button" class="button secondary" onclick={() => applyGate("za")}>{t.pair.phaseA}</button></div>
+      <div class="control-row gate-buttons"><button type="button" class="button secondary" onclick={() => applyGate("ha")}>{t.pair.hadamardA}</button><button type="button" class="button secondary" onclick={() => applyGate("hb")}>{t.pair.hadamardB}</button></div>
+      <div class="control-row gate-buttons"><button type="button" class="button secondary" onclick={() => applyGate("cnot")}>{t.pair.cnot}</button><button type="button" class="button secondary" onclick={() => applyGate("za")}>{t.pair.phaseA}</button></div>
       {#if trail.length}<p class="operation-trail">{trail.join(" → ")}</p>{/if}
     </section>
     <section class="controls" aria-label={t.pair.both}>
@@ -313,10 +313,24 @@
   .optional-experiment { display: grid; gap: .5rem; }
   .optional-experiment p { margin: 0; }
   .science code { display: block; overflow-wrap: anywhere; font-size: .85rem; padding: .4rem 0; }
-  @media (max-width: 430px) {
-    .detectors { gap: .6rem; }
-    .basis-buttons { display: grid; }
+  @media (max-width: 560px) {
+    .basis-ket { font-size: 20px; }
+    .population-label { font-size: 18px; }
+    .phase-sign { font-size: 22px; }
+    .diagram-note, .control-note, .source-name, .operation-trail, .observed, .series-status { font-size: .9375rem; }
+    .correlation-lab .button { width: 100%; min-height: 48px; padding: .7rem .75rem; font-size: 1rem; white-space: normal; }
+    .control-label { font-size: 1rem; }
+    .detectors { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .basis-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .controls .control-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+    .controls .gate-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .joint-grid { gap: 1rem; }
+    .joint-heading > span { font-size: .875rem; }
+    .joint-label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .5rem; }
+    .joint-label span { font-size: .875rem; text-align: end; }
+    .joint-label b { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
+    .joint-readout span + span, .history, .history-result small { font-size: .875rem; }
+    .science summary { min-height: 48px; padding-block: .65rem; font-size: .9375rem; }
   }
   @media (prefers-reduced-motion: reduce) { .probability-track > span { transition: none; } }
 </style>

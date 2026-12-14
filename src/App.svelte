@@ -45,6 +45,18 @@
     });
   }
 
+  function jumpToExperiment(part: "model" | "controls") {
+    const active = document.querySelector<HTMLElement>(".experiment-page:not([hidden])");
+    const target = active?.querySelector<HTMLElement>(part === "model" ? ".bench" : ".lab-side");
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
+      block: "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+
   function record(id: LabId, observation: string) {
     const next = discover(book, id, observation);
     if (next === book) return;
@@ -101,7 +113,7 @@
 </svelte:head>
 
 <a href="#main-content" class="skip-link" onclick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>{t.skipContent}</a>
-<div class="app-shell">
+<div class="app-shell" class:has-mobile-nav={route.page === "experiment"}>
   <header class="app-header">
     <a class="wordmark" href="#home" aria-label={t.title + ". " + t.home}><span class="brand-symbol" aria-hidden="true">q<span>·</span></span><span>{t.title}<small>{t.edition}</small></span></a>
     <nav class="header-nav" aria-label={t.labs}>
@@ -189,7 +201,7 @@
         <div class="experiment-heading">
           <div class="experiment-context"><a href="#laboratory">{t.labs}</a><span aria-hidden="true">/</span><span>{String(LAB_IDS.indexOf(id) + 1).padStart(2, "0")} · {t.chapters[id].tag}</span><span class="mode-label">{mode === "story" ? t.story : t.free}</span></div>
           <h1 tabindex="-1">{t.chapters[id].title}</h1><p>{t.chapters[id].question}</p>
-          <div class="route-dots" aria-label={t.labs}>{#each LAB_IDS as step}<a class:current={step === id} href={labLink(step, mode)} aria-label={t.chapters[step].title} aria-current={step === id ? "step" : undefined}><span></span></a>{/each}</div>
+          <nav class="route-dots" aria-label={t.labs}>{#each LAB_IDS as step, stepIndex}<a class:current={step === id} href={labLink(step, mode)} aria-label={t.chapters[step].title} title={t.chapters[step].title} aria-current={step === id ? "step" : undefined}><span class="route-number" aria-hidden="true">{stepIndex + 1}</span><span class="route-mark" aria-hidden="true"></span></a>{/each}</nav>
         </div>
         <Component onDiscover={(observation: string) => record(id, observation)} />
         <nav class="experiment-footer" aria-label={t.story}>
@@ -202,4 +214,11 @@
   </main>
   <footer class="site-footer"><p>{t.footer}</p><div><span>{t.version}</span><a href="https://github.com/VolkovIlia/tsena-kubita" target="_blank" rel="noreferrer">{t.source}<span class="sr-only"> · {t.newPage}</span> <ArrowIcon /></a></div></footer>
 </div>
+{#if route.page === "experiment"}
+  <nav class="mobile-lab-nav" aria-label={t.mobileNavigation}>
+    <button onclick={() => jumpToExperiment("model")}>{t.mobileModel}</button>
+    <button onclick={() => jumpToExperiment("controls")}>{t.mobileControls}</button>
+    <a href="#laboratory">{t.labs}</a>
+  </nav>
+{/if}
 {#if toast}<div class="discovery-toast" role="status"><span aria-hidden="true">✦</span>{t.toast}</div>{/if}
