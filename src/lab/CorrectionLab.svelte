@@ -160,18 +160,6 @@
         <button class="button secondary phase-toggle" aria-pressed={(errors.z & (1 << q)) !== 0} aria-label={fill(t.zButton, { qubit: t.data[q] })} onclick={() => fault("z", q)}>{t.zFault} · {t.data[q]}</button>
       {/each}
     </div>
-    <div class="encoded-state">
-      <span class="eyebrow">{t.components}</span>
-      <div class="state-branches">
-        {#each components as component}
-          <div class="branch" class:negative={component.amplitude < 0}>
-            <span class="amplitude-arrow" aria-hidden="true">{component.amplitude < 0 ? "↓" : "↑"}</span>
-            <div><strong>{fill(t.component, { amplitude: amplitudeText(component.amplitude), word: dataWord(component.word) })}</strong><span>{fill(t.probability, { p: fmtPercent(component.p) })}</span></div>
-          </div>
-        {/each}
-      </div>
-      <p>{t.simulatorNote}</p>
-    </div>
   </div>
 
   <aside class="lab-side">
@@ -206,6 +194,19 @@
     </details>
   </aside>
 </div>
+
+<section class="encoded-state" aria-label={t.components}>
+  <span class="eyebrow">{t.components}</span>
+  <div class="state-branches">
+    {#each components as component}
+      <div class="branch" class:negative={component.amplitude < 0}>
+        <span class="amplitude-arrow" aria-hidden="true">{component.amplitude < 0 ? "↓" : "↑"}</span>
+        <div><strong>{fill(t.component, { amplitude: amplitudeText(component.amplitude), word: dataWord(component.word) })}</strong><span>{fill(t.probability, { p: fmtPercent(component.p) })}</span></div>
+      </div>
+    {/each}
+  </div>
+  <p>{t.simulatorNote}</p>
+</section>
 
 <style>
   .correction-lab { min-width: 0; }
@@ -245,7 +246,7 @@
   .action-controls { margin-top: 1.1rem; }
   .action-controls .button { flex: 1 1 auto; font-size: .8rem; }
   .action-status { min-height: 2.8em; margin: .65rem 0 1rem; color: var(--muted); font-size: .78rem; line-height: 1.5; }
-  .encoded-state { border-top: 1px solid var(--line); padding-top: .8rem; }
+  .encoded-state { container: correction-state / inline-size; border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: .8rem; }
   .encoded-state .eyebrow { font-size: .75rem; }
   .state-branches { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .6rem; }
   .branch { display: flex; align-items: center; flex: 1; gap: .7rem; min-width: 10rem; border: 1px solid color-mix(in srgb, var(--teal) 35%, var(--line)); border-radius: .6rem; background: color-mix(in srgb, var(--teal) 5%, var(--panel)); padding: .7rem; }
@@ -302,6 +303,8 @@
     .mobile-helper-label { margin: .65rem 0 0; }
     .input-controls .control-label { width: 100%; }
     .phase-toggle, .action-controls .button { min-height: 48px; font-size: .875rem; }
+  }
+  @container correction-state (max-width: 560px) {
     .state-branches { flex-direction: column; }
     .branch { min-width: 0; }
     .branch strong { white-space: normal; }

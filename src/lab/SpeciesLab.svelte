@@ -136,6 +136,19 @@
   }
 </script>
 
+{#snippet photonActions()}
+  <button class="button primary" onclick={sendPhotons}>{t.arena.photon} <ArrowIcon /></button>
+  <button class="button secondary" onclick={() => { absorbed = false; }}>{t.arena.undoPhoton}</button>
+{/snippet}
+
+{#snippet ramseyAction()}
+  <button class="button primary" onclick={sample}>{t.arena.sample(fmt(ATOM_SETTINGS.ramsey.shots))}</button>
+{/snippet}
+
+{#snippet trapAction()}
+  <button class="button primary" onclick={animateMotion}>{animating ? t.arena.trapPause : t.arena.trapAnimate}<span aria-hidden="true"> {animating ? "Ⅱ" : "▷"}</span></button>
+{/snippet}
+
 <div class="species-lab" data-mode={mode}>
   <nav class="mode-tabs" aria-label={t.arena.modesLabel}>
     {#each modes as next, i}
@@ -149,7 +162,6 @@
       <h2>{mode === "recoil" ? t.arena.recoilQuestion : mode === "ramsey" ? t.arena.ramseyQuestion : t.arena.trapQuestion}</h2>
 
       {#if mode === "recoil"}
-        <p class="intro">{t.arena.recoilIntro}</p>
         <svg class="experiment recoil" viewBox="0 0 680 400" role="img" aria-label={t.arena.svgLabels.recoil}>
           {#each recoilAtoms as atom, i}
             {@const rowY = 95 + i * 105}
@@ -179,7 +191,7 @@
         <div class="mobile-charts">
           <div class="mobile-chart-controls" data-parameters>
             <label class="control-label"><span>{t.arena.temperature}<output>{fmt(temperatureMicroK)} {t.common.microkelvin}</output></span><input type="range" aria-label={t.arena.temperature} min={ATOM_SETTINGS.recoil.temperatureMinMicroK} max={ATOM_SETTINGS.recoil.temperatureMaxMicroK} step=".1" bind:value={temperatureMicroK} /></label>
-            <div class="mobile-runbar"><button class="button primary" onclick={sendPhotons}>{t.arena.photon} <ArrowIcon /></button><button class="button secondary" onclick={() => { absorbed = false; }}>{t.arena.undoPhoton}</button></div>
+            <div class="mobile-runbar">{@render photonActions()}</div>
           </div>
           <div class="tablet-metric-legend"><span>Δv · {t.arena.recoilDelta}</span><span>σv · {t.arena.thermal}</span></div>
           {#each recoilAtoms as atom}
@@ -204,9 +216,7 @@
           {/each}
         </div>
         <div class="chart-legend"><span class="before-key">{t.common.before}</span><span class="after-key">{t.common.after}</span><span>{t.arena.recoilDelta} Δv</span></div>
-        <div class="control-row experiment-actions"><button class="button primary" onclick={sendPhotons}>{t.arena.photon} <ArrowIcon /></button><button class="button secondary" onclick={() => { absorbed = false; }}>{t.arena.undoPhoton}</button></div>
-        <p class="scope-note">{t.arena.ybNoD2}</p>
-        <div class="insight"><p>{t.arena.recoilInsight}</p></div>
+        <div class="control-row experiment-actions">{@render photonActions()}</div>
       {:else if mode === "ramsey"}
         <p class="sequence">{t.arena.ramseySequence}</p>
         <svg class="experiment ramsey" viewBox="0 0 680 445" role="img" aria-label={t.arena.svgLabels.ramsey}>
@@ -235,7 +245,7 @@
           <div class="mobile-chart-controls">
             <div class="mobile-conditions"><span>B₀ = {detailed.format(biasGauss)} {t.common.gauss}</span><span>σB = {fmt(sigmaMilliGauss)} {t.common.milligauss}</span><span>t = {fmt(timeMs)} {t.common.milliseconds}</span></div>
             <label class="control-label"><span>{t.arena.analysis}<output>{fmt(phaseDeg)}{t.common.degrees}</output></span><input type="range" aria-label={t.arena.analysis} min="-180" max="180" step="1" bind:value={phaseDeg} oninput={clearSamples} /></label>
-            <button class="button primary" onclick={sample}>{t.arena.sample(fmt(ATOM_SETTINGS.ramsey.shots))}</button>
+            {@render ramseyAction()}
           </div>
           <div class="tablet-metric-legend"><span>C · {t.arena.contrast}</span><span>P₀ · {t.common.probabilityZero}</span></div>
           {#each results as { atom, result }}
@@ -265,11 +275,8 @@
             </button>
           {/each}
         </div>
-        <button class="button primary sample-button" onclick={sample}>{t.arena.sample(fmt(ATOM_SETTINGS.ramsey.shots))}</button>
-        <p class="microcopy">{t.arena.sampleHint}</p>
-        <div class="insight"><p>{noiseless ? t.arena.ramseyTie : leading.result.contrast < 1e-8 ? t.arena.contrastZero : t.arena.ramseyLead(`${leading.atom.isotope}${leading.atom.symbol}`)}</p>{#if biasGauss === 0}<p>{t.arena.ramseyZero}</p>{/if}</div>
+        <div class="desktop-sample-actions">{@render ramseyAction()}</div>
       {:else}
-        <p class="intro">{t.arena.trapIntro}</p>
         <svg class="experiment trap" viewBox="0 0 680 445" role="img" aria-label={t.arena.svgLabels.trap}>
           {#each trapPositions as point, i}
             {@const rowY = 65 + i * 92}
@@ -295,7 +302,7 @@
         <div class="mobile-charts">
           <div class="mobile-chart-controls">
             <label class="control-label"><span>{t.arena.trapTime}<output>{fmt(trapTimeUs)} {t.common.microseconds}</output></span><input type="range" aria-label={t.arena.trapTime} min="0" max={ATOM_SETTINGS.trap.timeMaxUs} step=".05" bind:value={trapTimeUs} oninput={moveTime} /></label>
-            <button class="button primary" onclick={animateMotion}>{animating ? t.arena.trapPause : t.arena.trapAnimate}<span aria-hidden="true"> {animating ? "Ⅱ" : "▷"}</span></button>
+            {@render trapAction()}
           </div>
           <div class="tablet-metric-legend"><span>f · {t.arena.trapFrequency}</span><span>x · {t.arena.displacement}</span></div>
           {#each trapPositions as point}
@@ -319,20 +326,8 @@
             </section>
           {/each}
         </div>
-        <div class="trap-action-row"><button class="button primary" onclick={animateMotion}>{animating ? t.arena.trapPause : t.arena.trapAnimate}<span aria-hidden="true"> {animating ? "Ⅱ" : "▷"}</span></button><output class="time-display">{fmt(trapTimeUs)} <small>{t.common.microseconds}</small></output></div>
-        <div class="insight"><p>{t.arena.trapInsight}</p></div>
+        <div class="trap-action-row">{@render trapAction()}<output class="time-display">{fmt(trapTimeUs)} <small>{t.common.microseconds}</small></output></div>
       {/if}
-
-      <details class="science">
-        <summary>{t.common.scientific}</summary>
-        <p class="formula">{mode === "recoil" ? t.arena.recoilEquation : mode === "ramsey" ? t.arena.ramseyEquation : t.arena.trapEquation}</p>
-        {#if mode === "ramsey"}<p class="formula">{t.arena.ramseyNoiseEquation}</p>{/if}
-        <p>{mode === "recoil" ? t.arena.recoilScope : mode === "ramsey" ? t.arena.ramseyScope : t.arena.trapScope}</p>
-        {#if mode === "recoil"}<p>{t.arena.recoilWavelengthHint} {t.arena.gaussianHint}</p>{/if}
-        {#if mode === "trap"}<p>{t.arena.trapReference(fmt(ATOM_SETTINGS.trap.referenceFrequencyHz / 1000))}</p>{/if}
-        <h3>{t.common.sources}</h3><p>{t.common.sourceHint}</p>
-        <ul>{#each dataSources as source}<li><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>{/each}</ul>
-      </details>
     </section>
 
     <aside class="lab-side">
@@ -340,6 +335,7 @@
         {#if mode === "recoil"}
           <h2>{t.arena.d2}</h2>
           <label class="control-label temperature-control"><span>{t.arena.temperature}<output>{fmt(temperatureMicroK)} {t.common.microkelvin}</output></span><input type="range" aria-label={t.arena.temperature} min={ATOM_SETTINGS.recoil.temperatureMinMicroK} max={ATOM_SETTINGS.recoil.temperatureMaxMicroK} step=".1" bind:value={temperatureMicroK} /></label>
+          <div class="tablet-actions">{@render photonActions()}</div>
           <div class="thermal-table">
             <div class="table-heading"><span>{t.arena.thermal}</span><span>σv</span></div>
             {#each recoilAtoms as atom}<div class="thermal-row" style:--species={colors[atom.id]}><strong>{atom.isotope}{atom.symbol}</strong><output>{fmt(thermalVelocitySigma(atom, temperatureMicroK * 1e-6) * 1000)} {t.common.mmPerSecond}</output></div>{/each}
@@ -351,12 +347,23 @@
           <label class="control-label"><span>{t.arena.noise}<output>{fmt(sigmaMilliGauss)} {t.common.milligauss}</output></span><input type="range" aria-label={t.arena.noise} min="0" max={ATOM_SETTINGS.ramsey.sigmaMaxMilliGauss} step=".1" bind:value={sigmaMilliGauss} oninput={clearSamples} /></label>
           <label class="control-label"><span>{t.arena.storage}<output>{fmt(timeMs)} {t.common.milliseconds}</output></span><input type="range" aria-label={t.arena.storage} min="0" max={ATOM_SETTINGS.ramsey.timeMaxMs} step="10" bind:value={timeMs} oninput={clearSamples} /></label>
           <label class="control-label analysis-control"><span>{t.arena.analysis}<output>{fmt(phaseDeg)}{t.common.degrees}</output></span><input type="range" aria-label={t.arena.analysis} min="-180" max="180" step="1" bind:value={phaseDeg} oninput={clearSamples} /></label>
+          <div class="tablet-actions">
+            {@render ramseyAction()}
+            {#if Object.keys(samples).length > 0}
+              <div class="tablet-sample-results" aria-live="polite">
+                {#each results as { atom }}
+                  {#if samples[atom.id]}<div style:--species={colors[atom.id]}><strong>{atom.isotope}{atom.symbol}</strong><span>{t.arena.sampleCount(fmt(samples[atom.id]!.zero), fmt(ATOM_SETTINGS.ramsey.shots))}</span></div>{/if}
+                {/each}
+              </div>
+            {/if}
+          </div>
           <div class="presets"><button class="button secondary" onclick={() => ramseyPreset("small")}>{t.arena.smallField}<span>0,1 {t.common.gauss}</span></button><button class="button secondary" onclick={() => ramseyPreset("large")}>{t.arena.largeField}<span>1 {t.common.gauss}</span></button><button class="button secondary" onclick={() => ramseyPreset("zero")}>{t.arena.zeroField}<span>0</span></button><button class="button secondary" onclick={() => ramseyPreset("quiet")}>{t.arena.noNoise}<span>σ = 0</span></button></div>
           <p class="microcopy">{t.arena.ramseyBiasHint}</p>
         {:else}
           <h2>{t.arena.modes.trap}</h2>
           <label class="control-label"><span>{t.arena.trapCurvature}<output>×{fmt(curvatureScale)}</output></span><input type="range" aria-label={t.arena.trapCurvature} min={ATOM_SETTINGS.trap.curvatureScaleMin} max={ATOM_SETTINGS.trap.curvatureScaleMax} step=".05" bind:value={curvatureScale} oninput={stopMotion} /></label>
           <label class="control-label trap-time-control"><span>{t.arena.trapTime}<output>{fmt(trapTimeUs)} {t.common.microseconds}</output></span><input type="range" aria-label={t.arena.trapTime} min="0" max={ATOM_SETTINGS.trap.timeMaxUs} step=".05" bind:value={trapTimeUs} oninput={moveTime} /></label>
+          <div class="tablet-actions">{@render trapAction()}</div>
           <div class="thermal-table"><div class="table-heading"><span>{t.arena.trapFrequency}</span><span>ω/2π</span></div>{#each trapPositions as point}<div class="thermal-row" style:--species={colors[point.atom.id]}><strong>{point.atom.isotope}{point.atom.symbol}</strong><output>{fmt(point.frequencyHz / 1000)} {t.common.khz}</output></div>{/each}</div>
           <p class="microcopy">{t.arena.trapReference(fmt(ATOM_SETTINGS.trap.referenceFrequencyHz / 1000))}</p>
         {/if}
@@ -382,9 +389,42 @@
       </section>
     </aside>
   </div>
+
+  <section class="experiment-notes" aria-label={t.common.model}>
+    <h2>{t.common.model}</h2>
+    {#if mode === "recoil"}
+      <p class="intro">{t.arena.recoilIntro}</p>
+      <p class="scope-note">{t.arena.ybNoD2}</p>
+      <div class="insight"><p>{t.arena.recoilInsight}</p></div>
+    {:else if mode === "ramsey"}
+      <p>{t.arena.sampleHint}</p>
+      <div class="insight"><p>{noiseless ? t.arena.ramseyTie : leading.result.contrast < 1e-8 ? t.arena.contrastZero : t.arena.ramseyLead(`${leading.atom.isotope}${leading.atom.symbol}`)}</p>{#if biasGauss === 0}<p>{t.arena.ramseyZero}</p>{/if}</div>
+    {:else}
+      <p class="intro">{t.arena.trapIntro}</p>
+      <div class="insight"><p>{t.arena.trapInsight}</p></div>
+    {/if}
+    <p>{mode === "recoil" ? t.arena.recoilScope : mode === "ramsey" ? t.arena.ramseyScope : t.arena.trapScope}</p>
+    {#if mode === "recoil"}<p>{t.arena.recoilWavelengthHint} {t.arena.gaussianHint}</p>{/if}
+    {#if mode === "trap"}<p>{t.arena.trapReference(fmt(ATOM_SETTINGS.trap.referenceFrequencyHz / 1000))}</p>{/if}
+    <details class="science">
+      <summary>{t.common.scientific}</summary>
+      <p class="formula">{mode === "recoil" ? t.arena.recoilEquation : mode === "ramsey" ? t.arena.ramseyEquation : t.arena.trapEquation}</p>
+      {#if mode === "ramsey"}<p class="formula">{t.arena.ramseyNoiseEquation}</p>{/if}
+      <h3>{t.common.sources}</h3><p>{t.common.sourceHint}</p>
+      <ul>{#each dataSources as source}<li><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>{/each}</ul>
+    </details>
+  </section>
 </div>
 
 <style>
+  .tablet-actions { display:none; }
+  .tablet-sample-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .tablet-sample-results > div { display:grid; gap:3px; min-width:0; padding:6px 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  .tablet-sample-results strong { color:var(--species); font-size:.8rem; font-weight:500; }.tablet-sample-results span { color:var(--muted); font-size:.78rem; line-height:1.45; }
+  .desktop-sample-actions > .button { width:100%; font-size:.8rem; }
+  .experiment-notes { margin-top:24px; padding:20px; border:1px solid var(--line); border-radius:9px; background:var(--panel); }
+  .experiment-notes h2 { font-size:1.08rem; margin:0 0 12px; }.experiment-notes > p { max-width:85ch; font-size:.875rem; line-height:1.65; color:var(--muted); }
+  .experiment-notes > p + p,.experiment-notes > .insight + p { margin-top:14px; }.experiment-notes .insight { max-width:85ch; margin-bottom:16px; }
   .tablet-metric-legend,.tablet-metric-label { display:none; }
   .mobile-charts { display:none; }
   .mobile-chart-controls { display:grid; gap:14px; padding:16px 0 20px; }
@@ -438,7 +478,7 @@
   .ramsey-metrics button { text-align:left; font:inherit; border:1px solid var(--line); border-top:3px solid var(--species); background:transparent; color:var(--ink); padding:10px; border-radius:5px; cursor:pointer; min-width:0; }
   .ramsey-metrics button.selected { background:var(--paper); border-color:var(--species); }
   .metric-symbol { display:block; color:var(--species); font-size:.76rem; margin-bottom:8px; }.metric-label { display:block; color:var(--muted); font-size:.61rem; }.ramsey-metrics strong { display:block; font-size:1.2rem; font-weight:500; margin:4px 0; font-variant-numeric:tabular-nums; }.sample-result { display:block; font-size:.57rem; line-height:1.6; min-height:1.6em; color:var(--muted); }
-  .sample-button { width:100%; font-size:.8rem; }.microcopy { font-size:.72rem !important; color:var(--muted); line-height:1.65; margin:10px 0 0; }
+  .microcopy { font-size:.72rem !important; color:var(--muted); line-height:1.65; margin:10px 0 0; }
   .well { fill:var(--paper); stroke:var(--species); stroke-width:1.2; opacity:.6; }.motion-trace { fill:none; stroke:var(--species); stroke-width:2.2; }
   .trap-action-row { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:15px 0; }.trap-action-row button { font-size:.8rem; }.time-display { font-size:1.7rem; font-weight:450; font-variant-numeric:tabular-nums; }.time-display small { font-size:.75rem; color:var(--muted); }
   .science h3 { margin:20px 0 10px; }.science ul { font-size:.75rem; }
@@ -465,10 +505,10 @@
     .mobile-axis-ticks { grid-column:2; grid-row:3; font-size:.75rem; margin-top:4px; }.mobile-axis-caption { grid-column:2; grid-row:4; margin-top:3px; font-size:.75rem; }
     .mobile-motion-axes { grid-column:2; grid-row:3; margin-top:4px; font-size:.75rem; }
     .mobile-chart-row:not(:last-child) .mobile-axis-ticks,.mobile-chart-row:not(:last-child) .mobile-axis-caption,.mobile-chart-row:not(:last-child) .mobile-motion-axes { display:none; }
-    .mobile-sample-result { grid-column:1 / -1; margin:4px 0 0; padding:0; border:0; font-size:.78rem; text-align:right; line-height:1.4; }
+    .mobile-sample-result { display:none; }
     .chart-legend { gap:10px; font-size:.78rem; padding:10px 0; }.chart-legend span:last-child { display:none; }
-    .experiment-actions { gap:8px; padding:8px 0 0; }.experiment-actions button,.sample-button,.trap-action-row button { min-height:44px; font-size:.875rem; }
-    .trap-action-row { margin:10px 0; gap:10px; }.time-display { font-size:1.35rem; }
+    .experiment-actions,.desktop-sample-actions,.trap-action-row { display:none; }
+    .tablet-actions { display:grid; gap:8px; }.tablet-actions .button { width:100%; min-height:44px; font-size:.875rem; white-space:normal; }
     .scope-note { font-size:.82rem; padding:10px 12px; margin:12px 0; }.insight { margin-top:12px; }.insight p { font-size:.84rem; line-height:1.5; }
     .microcopy { font-size:.8rem !important; }.science { margin-top:14px; padding-top:10px; }
     .presets { gap:6px; }.presets button { min-height:44px; font-size:.82rem; }.presets button span { font-size:.75rem; }
@@ -480,7 +520,7 @@
     .mode-tabs button { flex-wrap:nowrap; min-height:48px; gap:12px; padding:11px 14px; font-size:.92rem; line-height:1.4; }
     .mode-tabs button > span:first-child { flex-basis:auto; font-size:.75rem; }.mode-tabs .mode-symbol { display:block; font-size:1.45rem; }
     .bench-heading .eyebrow { font-size:.68rem; line-height:1.5; }.model-tag { display:none; }.bench h2 { font-size:1.15rem; }.intro { font-size:.86rem; }
-    .experiment,.ramsey-metrics,.experiment-actions,.sample-button,.trap-action-row { display:none; }
+    .experiment,.ramsey-metrics,.experiment-actions,.desktop-sample-actions,.trap-action-row { display:none; }
     .mobile-charts { display:block; }.temperature-control,.analysis-control,.trap-time-control { display:none; }
     .chart-legend { gap:14px; font-size:.8rem; padding-top:12px; border-top:1px solid var(--line); }.chart-legend span:last-child { flex-basis:100%; justify-content:center; }
     .scope-note,.insight p { font-size:.86rem; }.sequence { font-size:.82rem; }.microcopy { font-size:.82rem !important; }
@@ -493,6 +533,7 @@
     .encoding > span,.sensitivity > span { font-size:.8rem; }.encoding p { font-size:.85rem; }.sensitivity small { font-size:.8rem; }
     .element-sources a { display:flex; align-items:center; gap:5px; min-height:44px; padding-block:8px; font-size:.8rem; overflow-wrap:anywhere; }
     .science > summary { min-height:44px; }.science ul { font-size:.82rem; }.science a { display:inline-block; min-height:44px; padding-block:8px; }
+    .experiment-notes { padding:16px; }.experiment-notes > p { font-size:.875rem; }
   }
   @media (prefers-reduced-motion:reduce) { .photon-flash { animation:none; opacity:0; } }
 </style>
