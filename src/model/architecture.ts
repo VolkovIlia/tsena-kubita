@@ -13,7 +13,10 @@
  * is calculated from the encoded amplitudes, never from three cloned qubits.
  */
 
+import { basis, cnot, hadamard, measure, uniform } from "./statevector";
+
 export const ARCHITECTURE_SOURCES = {
+  register: "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/multiple-systems/quantum-information",
   routing: "https://quantum.cloud.ibm.com/docs/en/qiskit/represent-quantum-computers",
   distributed: "https://arxiv.org/abs/2407.00835",
   cutting: "https://qiskit.github.io/qiskit-cutting/explanation/index.html",
@@ -24,8 +27,83 @@ export const ARCHITECTURE_SOURCES = {
 export type QpuCount = 1 | 2 | 4;
 export type Topology = "chain" | "ring" | "full";
 export type LinkKind = "classical" | "quantum";
-export type ArchitectureMode = "shots" | "circuit";
+export type ArchitectureMode = "register" | "shots" | "circuit";
 export type Edge = readonly [number, number];
+
+export type RegisterPreparation = "uniform" | "ghz";
+
+export const REGISTER_DEMO = {
+  minQubits: 1,
+  maxQubits: 8,
+  initialQubits: 3,
+  initialPreparation: "uniform" as RegisterPreparation,
+  preparations: ["uniform", "ghz"] as const,
+  historyLimit: 6,
+  probabilityDecimals: 3,
+} as const;
+
+export interface RegisterComponent {
+  index: number;
+  word: string;
+  amplitude: number;
+  probability: number;
+}
+
+export interface PreparedRegister {
+  qubits: number;
+  preparation: RegisterPreparation;
+  dimension: number;
+  components: RegisterComponent[];
+  nonzeroComponents: number;
+  entangled: boolean;
+}
+
+function registerSize(qubits: number): number {
+  if (!Number.isInteger(qubits) || qubits < REGISTER_DEMO.minQubits || qubits > REGISTER_DEMO.maxQubits)
+    throw new RangeError("Register width outside the teaching model");
+  return 2 ** qubits;
+}
+
+/** q₁ is the leftmost (most significant) bit in the displayed word. */
+export function registerWord(index: number, qubits: number): string {
+  const dimension = registerSize(qubits);
+  if (!Number.isInteger(index) || index < 0 || index >= dimension) throw new RangeError("Basis index outside register");
+  return index.toString(2).padStart(qubits, "0");
+}
+
+/**
+ * These preparations need only the real-amplitude subset of the existing
+ * statevector engine. General pure states have complex amplitudes. Both of
+ * these special states have compact descriptions, even though their full
+ * basis expansion has 2^n entries. Neither preparation models an algorithmic
+ * speedup. At n=1 both choices are |+>; there is no entanglement.
+ */
+export function prepareRegister(qubits: number, preparation: RegisterPreparation): PreparedRegister {
+  const dimension = registerSize(qubits);
+  if (!(REGISTER_DEMO.preparations as readonly string[]).includes(preparation))
+    throw new RangeError("Unknown register preparation");
+  let amplitudes = preparation === "uniform" ? uniform(qubits) : hadamard(basis(qubits), qubits - 1);
+  if (preparation === "ghz") {
+    for (let target = qubits - 2; target >= 0; target--) amplitudes = cnot(amplitudes, qubits - 1, target);
+  }
+  const components = amplitudes.map((amplitude, index) => ({
+    index, word: registerWord(index, qubits), amplitude, probability: amplitude * amplitude,
+  }));
+  return {
+    qubits, preparation, dimension, components,
+    nonzeroComponents: components.filter((component) => component.amplitude !== 0).length,
+    entangled: preparation === "ghz" && qubits > 1,
+  };
+}
+
+/** One independent preparation followed by one joint computational-basis measurement. */
+export function samplePreparedRegister(qubits: number, preparation: RegisterPreparation, rng: () => number): RegisterComponent {
+  const state = prepareRegister(qubits, preparation);
+  const draw = rng();
+  if (!Number.isFinite(draw) || draw < 0 || draw >= 1) throw new RangeError("Random draw must lie in [0, 1)");
+  const index = measure(state.components.map((component) => component.amplitude), () => draw);
+  return state.components[index];
+}
 
 /** All rates are intentionally illustrative; time is in abstract gate units. */
 export const ARCHITECTURE_DEMO = {

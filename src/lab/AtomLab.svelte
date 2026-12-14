@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowIcon from "./ArrowIcon.svelte";
   import { atomsRu as t } from "../i18n/ru/atoms";
   import {
     ATOM_SETTINGS, ATOM_SOURCES, RB_APPARATUS, ZERO_ATOM,
@@ -226,7 +227,7 @@
 
     <div class="stage-explanation" aria-live="polite"><strong>{t.atom.stages[stage].title}</strong><p>{t.atom.stages[stage].body}</p></div>
     <div class="control-row main-actions">
-      <button class="button primary" onclick={applyPulse}>{t.atom.apply}<span aria-hidden="true"> ↗</span></button>
+      <button class="button primary" onclick={applyPulse}>{t.atom.apply}<span aria-hidden="true"> <ArrowIcon /></span></button>
       <button class="button secondary" onclick={measureCurrent}>{alive ? t.atom.measure : t.atom.reloadMeasure}</button>
       <button class="button secondary" onclick={() => prepare()}>{t.atom.prepare}</button>
     </div>
@@ -286,10 +287,10 @@
   <aside class="lab-side">
     <section class="controls">
       <div><h2>{t.atom.program}</h2><p class="microcopy">{t.atom.previewHint}</p></div>
-      <label class="control-label"><span>{t.atom.rabi}<output>{fmt(rabiKhz)} {t.common.khz}</output></span><input type="range" min="0" max={defaults.rabiMaxHz / 1000} step="1" bind:value={rabiKhz} oninput={clearSeries} /></label>
-      <label class="control-label"><span>{t.atom.duration}<output>{fmt(durationUs)} {t.common.microseconds}</output></span><input type="range" min="0" max={defaults.durationMaxUs} step=".5" bind:value={durationUs} oninput={clearSeries} /></label>
-      <label class="control-label"><span>{t.atom.pulsePhase}<output>{fmt(phaseDeg)}{t.common.degrees}</output></span><input type="range" min="-180" max="180" step="1" bind:value={phaseDeg} oninput={clearSeries} /></label>
-      <label class="control-label"><span>{t.atom.detuning}<output>{fmt(detuningKhz)} {t.common.khz}</output></span><input type="range" min={-defaults.detuningMaxHz / 1000} max={defaults.detuningMaxHz / 1000} step="1" bind:value={detuningKhz} oninput={clearSeries} /></label>
+      <label class="control-label"><span>{t.atom.rabi}<output>{fmt(rabiKhz)} {t.common.khz}</output></span><input type="range" aria-label={t.atom.rabi} min="0" max={defaults.rabiMaxHz / 1000} step="1" bind:value={rabiKhz} oninput={clearSeries} /></label>
+      <label class="control-label"><span>{t.atom.duration}<output>{fmt(durationUs)} {t.common.microseconds}</output></span><input type="range" aria-label={t.atom.duration} min="0" max={defaults.durationMaxUs} step=".5" bind:value={durationUs} oninput={clearSeries} /></label>
+      <label class="control-label"><span>{t.atom.pulsePhase}<output>{fmt(phaseDeg)}{t.common.degrees}</output></span><input type="range" aria-label={t.atom.pulsePhase} min="-180" max="180" step="1" bind:value={phaseDeg} oninput={clearSeries} /></label>
+      <label class="control-label"><span>{t.atom.detuning}<output>{fmt(detuningKhz)} {t.common.khz}</output></span><input type="range" aria-label={t.atom.detuning} min={-defaults.detuningMaxHz / 1000} max={defaults.detuningMaxHz / 1000} step="1" bind:value={detuningKhz} oninput={clearSeries} /></label>
       <div class="pulse-angle"><span>{t.atom.pulseArea}</span><strong>{fmt(rabiKhz * durationUs * .36)}{t.common.degrees}</strong></div>
       <div class="presets">
         <button class="button secondary" onclick={() => preset("half")}>{t.atom.half}<span>π/2</span></button>
@@ -305,8 +306,8 @@
       </div>
       {#if basis === "x"}<p class="microcopy">{t.atom.basisXHint}</p>{/if}
       <h3>{t.atom.noiseTitle}</h3>
-      <label class="control-label"><span>{t.atom.loss}<output>{fmt(lossPercent)}{t.common.percent}</output></span><input type="range" min="0" max={defaults.lossMax * 100} step="1" bind:value={lossPercent} oninput={clearSeries} /></label>
-      <label class="control-label"><span>{t.atom.flip}<output>{fmt(flipPercent)}{t.common.percent}</output></span><input type="range" min="0" max={defaults.readoutFlipMax * 100} step="1" bind:value={flipPercent} oninput={clearSeries} /></label>
+      <label class="control-label"><span>{t.atom.loss}<output>{fmt(lossPercent)}{t.common.percent}</output></span><input type="range" aria-label={t.atom.loss} min="0" max={defaults.lossMax * 100} step="1" bind:value={lossPercent} oninput={clearSeries} /></label>
+      <label class="control-label"><span>{t.atom.flip}<output>{fmt(flipPercent)}{t.common.percent}</output></span><input type="range" aria-label={t.atom.flip} min="0" max={defaults.readoutFlipMax * 100} step="1" bind:value={flipPercent} oninput={clearSeries} /></label>
       <p class="microcopy">{t.atom.noiseHint}</p>
       <button class="button secondary" onclick={reset}>{t.common.reset}</button>
     </section>

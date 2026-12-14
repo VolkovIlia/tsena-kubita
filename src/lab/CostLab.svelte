@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowIcon from "./ArrowIcon.svelte";
   import { priceText as t } from "../i18n/ru/price";
   import { fmtBytes, fmtCount, fmtDuration } from "../i18n/format";
   import { PRICE_DEMO as config, PRICE_SOURCES, inputBytes, priceSearch } from "../model/price";
@@ -19,7 +20,8 @@
   const minimumLog = $derived(Math.min(...rows.map((r) => Math.log10(r.total))) - 1);
   const parts = $derived([{ key: "setup", value: current.setup }, { key: "io", value: current.io }, { key: "compute", value: current.compute }, { key: "readout", value: current.readout }, { key: "verify", value: current.verify }] as const);
   const colors: Record<ExecutorId, string> = { core: "var(--amber)", cores: "var(--accent)", gpu: "var(--blue)", qc: "var(--teal)" };
-  const percent = (p: number) => p > .99999 && p < 1 ? ">99,999%" : (p * 100).toLocaleString("ru-RU", { maximumFractionDigits: 3 }) + "%";
+  // Large ideal searches can round to 1 in floating point; avoid claiming an exact guarantee.
+  const percent = (p: number) => p > .99999 ? ">99,999%" : (p * 100).toLocaleString("ru-RU", { maximumFractionDigits: 3 }) + "%";
   function change() { onDiscover?.("price-conditions"); }
   function preset(id: keyof typeof config.presets) { const p = config.presets[id]; logSize = p.logSize; logCheck = p.logCheck; logInput = p.logInputMB; noise = 0; change(); }
   function reset() { logSize = config.logSize.initial; logCheck = config.logCheck.initial; logInput = config.logInputMB.initial; confidence = config.confidence.initial; noise = config.errorPerIteration.initial; }
@@ -33,7 +35,7 @@
         <button class="lane" class:selected={selected === row.id} class:winner={winner.id === row.id} aria-pressed={selected === row.id} style:--machine={colors[row.id]} onclick={() => (selected = row.id)}>
           <span class="machine-icon" aria-hidden="true">{row.id === "qc" ? "ψ" : row.id === "cores" ? "64" : row.id === "gpu" ? "▦" : "1"}</span>
           <span class="lane-body"><span class="lane-heading"><strong>{t.names[row.id]}</strong><span>{fmtDuration(row.total)}</span></span><span class="time-track"><span style:width={Math.max(3, 100 * (Math.log10(row.total) - minimumLog) / (maximumLog - minimumLog)) + "%"}></span></span></span>
-          <span class="winner-mark" aria-label={winner.id === row.id ? t.fastest : undefined}>{winner.id === row.id ? "↗" : ""}</span>
+          <span class="winner-mark" aria-label={winner.id === row.id ? t.fastest : undefined}>{#if winner.id === row.id}<ArrowIcon />{/if}</span>
         </button>
       {/each}
     </div>
@@ -49,17 +51,17 @@
     <div class="controls">
       <p class="eyebrow">{t.presets}</p>
       <div class="preset-list"><button class="button secondary" onclick={() => preset("small")}>{t.small}</button><button class="button secondary" onclick={() => preset("wide")}>{t.wide}</button><button class="button secondary" onclick={() => preset("input")}>{t.data}</button></div>
-      <label class="control-label"><span>{t.size}<output>2^{logSize}</output></span><input type="range" min={config.logSize.min} max={config.logSize.max} step="1" bind:value={logSize} oninput={change} /></label>
-      <label class="control-label"><span>{t.oracle}<output>{fmtCount(10 ** logCheck)}</output></span><input type="range" min={config.logCheck.min} max={config.logCheck.max} step="1" bind:value={logCheck} oninput={change} /></label>
-      <label class="control-label"><span>{t.input}<output>{bytes ? fmtBytes(bytes) : t.none}</output></span><input type="range" min={config.logInputMB.min} max={config.logInputMB.max} step="1" bind:value={logInput} oninput={change} /></label>
-      <label class="control-label"><span>{t.confidence}<output>{percent(confidence)}</output></span><input type="range" min={config.confidence.min} max={config.confidence.max} step={config.confidence.step} bind:value={confidence} oninput={change} /></label>
-      <label class="control-label"><span>{t.noise}<output>{(noise * 100).toLocaleString("ru-RU", { maximumFractionDigits: 4 })}%</output></span><input type="range" min={config.errorPerIteration.min} max={config.errorPerIteration.max} step={config.errorPerIteration.step} bind:value={noise} oninput={change} /></label>
+      <label class="control-label"><span>{t.size}<output>2^{logSize}</output></span><input type="range" aria-label={t.size} min={config.logSize.min} max={config.logSize.max} step="1" bind:value={logSize} oninput={change} /></label>
+      <label class="control-label"><span>{t.oracle}<output>{fmtCount(10 ** logCheck)}</output></span><input type="range" aria-label={t.oracle} min={config.logCheck.min} max={config.logCheck.max} step="1" bind:value={logCheck} oninput={change} /></label>
+      <label class="control-label"><span>{t.input}<output>{bytes ? fmtBytes(bytes) : t.none}</output></span><input type="range" aria-label={t.input} min={config.logInputMB.min} max={config.logInputMB.max} step="1" bind:value={logInput} oninput={change} /></label>
+      <label class="control-label"><span>{t.confidence}<output>{percent(confidence)}</output></span><input type="range" aria-label={t.confidence} min={config.confidence.min} max={config.confidence.max} step={config.confidence.step} bind:value={confidence} oninput={change} /></label>
+      <label class="control-label"><span>{t.noise}<output>{(noise * 100).toLocaleString("ru-RU", { maximumFractionDigits: 4 })}%</output></span><input type="range" aria-label={t.noise} min={config.errorPerIteration.min} max={config.errorPerIteration.max} step={config.errorPerIteration.step} bind:value={noise} oninput={change} /></label>
       <button class="button secondary" onclick={reset}>{t.reset}</button>
     </div>
     <div class="insight"><h3>{t.taskTitle}</h3><p>{t.task}</p><p class="muted">{t.qcWarning}</p></div>
   </aside>
 </div>
-<details class="science"><summary>{t.science}</summary><p>{t.condition}</p><p>{t.exact}</p><p>{t.overhead}</p><p>{t.noiseNote}</p><ul>{#each Object.values(PRICE_SOURCES) as url, i}<li><a href={url} target="_blank" rel="noreferrer">{t.sources[i]} ↗</a></li>{/each}</ul></details>
+<details class="science"><summary>{t.science}</summary><p>{t.condition}</p><p>{t.exact}</p><p>{t.overhead}</p><p>{t.noiseNote}</p><ul>{#each Object.values(PRICE_SOURCES) as url, i}<li><a href={url} target="_blank" rel="noreferrer">{t.sources[i]} <ArrowIcon /></a></li>{/each}</ul></details>
 
 <style>
   h2 { margin-top: 9px !important; }.race { display: grid; gap: 12px; margin: 24px 0 14px; }

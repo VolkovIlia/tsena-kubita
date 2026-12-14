@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowIcon from "./ArrowIcon.svelte";
   import { groverText as t } from "../i18n/ru/grover";
   import { GROVER_LAB as config, GROVER_SOURCE, groverAmplitudes, groverOptimal, sampleAmplitudes } from "../model/grover-lab";
   let { onDiscover }: { onDiscover?: (id: string) => void } = $props();
@@ -76,7 +77,7 @@
     <div class="insight"><h3>{t.whyTitle}</h3><p>{t.why}</p><p>{t.oracle}</p></div>
   </aside>
 </div>
-<details class="science"><summary>{t.science}</summary><p class="formula">{t.formula}</p><p>{t.assumption}</p><p><a href={GROVER_SOURCE} target="_blank" rel="noreferrer">{t.source} ↗</a></p></details>
+<details class="science"><summary>{t.science}</summary><p class="formula">{t.formula}</p><p>{t.assumption}</p><p><a href={GROVER_SOURCE} target="_blank" rel="noreferrer">{t.source} <ArrowIcon /></a></p></details>
 
 <style>
   .bench-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }

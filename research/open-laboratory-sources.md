@@ -36,8 +36,9 @@
 |---|---|---|
 | Вероятности и фазы, Bell | src/model/qubit.ts | qubit.test.ts |
 | Отдача и коэффициенты поля | data/atoms.json → src/model/atoms.ts | atoms.test.ts |
-| 96,17 / 99,74 / 99,86 / 89,48% при заданном шуме | atoms.ts, Ramsey | atoms.test.ts; параметры и область в интерфейсе |
+| Контраст Ramsey и смена лидера при заданных поле, шуме и времени | atoms.ts, Ramsey | atoms.test.ts; параметры и область в интерфейсе |
 | Пик Гровера и падение после него | grover-lab.ts + tick.ts | grover-lab.test.ts, tick.test.ts |
+| n кубитов, 2ⁿ амплитуд и одно n-битное измерение | architecture.ts | architecture.test.ts; IBM «Несколько систем» |
 | Размещение, SWAP и QPU | architecture.ts | architecture.test.ts |
 | Пять физических, один логический, X-only | architecture.ts | architecture.test.ts |
 | Единая вероятность успеха и повторы | price.ts | price.test.ts |
