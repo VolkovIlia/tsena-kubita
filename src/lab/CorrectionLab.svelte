@@ -116,10 +116,42 @@
         ><span>{t.data[qubit]}</span>{#if (errors.x & (1 << qubit)) !== 0}<small>{t.xFault}</small>{/if}</button>
       {/each}
     </div>
+    <div class="mobile-repetition" role="group" aria-label={t.schematicLabel}>
+      <p class="mobile-code-label">{t.dataLabel}</p>
+      <div class="mobile-data-row">
+        {#each DEMO.data as qubit}
+          <div class="mobile-data-node">
+            <button
+              class="mobile-data-button" class:faulty={(errors.x & (1 << qubit)) !== 0}
+              aria-pressed={(errors.x & (1 << qubit)) !== 0} aria-label={fill(t.xButton, { qubit: t.data[qubit] })}
+              onclick={() => fault("x", qubit)}
+            >
+              <span>{t.data[qubit]}</span>
+              {#if (errors.x & (1 << qubit)) !== 0}<span class="mobile-x-flag" aria-hidden="true">{t.xFault}</span>{/if}
+              {#if (errors.z & (1 << qubit)) !== 0}<span class="mobile-z-flag" aria-hidden="true">{t.zFault}</span>{/if}
+            </button>
+          </div>
+        {/each}
+      </div>
+      <svg class="mobile-code-links" viewBox="0 0 300 76" preserveAspectRatio="none" aria-hidden="true">
+        <path class="check-wire" class:detected={measured?.[0] === 1} d="M50 0 V26 Q50 40 64 40 H75 V76 M150 0 V14 Q150 28 136 28 H89 Q75 28 75 42" />
+        <path class="check-wire" class:detected={measured?.[1] === 1} d="M250 0 V26 Q250 40 236 40 H225 V76 M150 0 V14 Q150 28 164 28 H211 Q225 28 225 42" />
+      </svg>
+      <div class="mobile-checks">
+        {#each DEMO.checks as [first, second], index}
+          <div class="mobile-check" class:detected={measured?.[index] === 1}>
+            <strong>{t.helpers[index]} <span>{t.checkLabels[index]}</span></strong>
+            <span class="mobile-check-pair">{fill(t.mobileCheckPair, { first: t.data[first], second: t.data[second] })}</span>
+            <output aria-label={fill(t.mobileCheckLabel, { helper: t.helpers[index], first: t.data[first], second: t.data[second] })}>{measured === null ? t.unknown : measured[index]}</output>
+          </div>
+        {/each}
+      </div>
+      <p class="mobile-code-label mobile-helper-label">{t.helperLabel}</p>
+    </div>
     <div class="control-row phase-controls" role="group" aria-label={t.phaseLabel}>
       <span class="control-label">{t.phaseLabel}</span>
       {#each DEMO.data as q}
-        <button class="button secondary phase-button" aria-pressed={(errors.z & (1 << q)) !== 0} aria-label={fill(t.zButton, { qubit: t.data[q] })} onclick={() => fault("z", q)}>{t.zFault} · {t.data[q]}</button>
+        <button class="button secondary phase-toggle" aria-pressed={(errors.z & (1 << q)) !== 0} aria-label={fill(t.zButton, { qubit: t.data[q] })} onclick={() => fault("z", q)}>{t.zFault} · {t.data[q]}</button>
       {/each}
     </div>
     <div class="control-row action-controls">
@@ -188,6 +220,7 @@
   .bench-heading p { color: var(--muted); font-size: .9rem; line-height: 1.55; margin: 0 0 .9rem; }
   .repetition-code { position: relative; width: 100%; aspect-ratio: 640 / 290; margin: .6rem 0 1rem; }
   .repetition-code svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .mobile-repetition { display: none; }
   .section-label { fill: var(--muted); font-size: 17px; }
   .data-backbone { stroke: var(--purple); stroke-width: 6; stroke-linecap: round; opacity: .25; }
   .check-wire { fill: none; stroke: var(--teal); stroke-width: 3; opacity: .6; }
@@ -204,8 +237,8 @@
   .data-button small { font-size: .65rem; color: var(--amber); font-weight: 800; }
   .phase-controls { border-top: 1px solid var(--line); padding-top: .8rem; }
   .phase-controls .control-label { width: 100%; margin-bottom: .1rem; font-size: .8rem; }
-  .phase-button { flex: 1; font-size: .8rem; margin-left: 0; }
-  .phase-button[aria-pressed="true"] { background: var(--purple); color: var(--paper); border-color: var(--purple); }
+  .phase-toggle { flex: 1; font-size: .8rem; margin-left: 0; }
+  .phase-toggle[aria-pressed="true"] { background: var(--purple); color: var(--paper); border-color: var(--purple); }
   .action-controls { margin-top: 1.1rem; }
   .action-controls .button { flex: 1 1 auto; font-size: .8rem; }
   .action-status { min-height: 2.8em; margin: .65rem 0 1rem; color: var(--muted); font-size: .78rem; line-height: 1.5; }
@@ -238,6 +271,33 @@
   .fidelity-meter { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; margin: -.25rem 0 .5rem; }
   .fidelity-meter span { display: block; height: 100%; background: var(--teal); transition: width 180ms ease-out; }
   .science p { font-size: .78rem; line-height: 1.6; margin: .8rem 0; }
+  @media (max-width: 800px) {
+    .repetition-code { display: none; }
+    .mobile-repetition { display: block; max-width: 30rem; margin: 1rem auto; }
+    .mobile-code-label { margin: 0 0 .8rem; font-size: .875rem; line-height: 1.45; color: var(--muted); text-align: center; }
+    .mobile-data-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mobile-data-node { display: flex; justify-content: center; padding-inline: .25rem; }
+    .mobile-data-button { position: relative; display: grid; place-items: center; flex: 0 0 64px; width: 64px; min-height: 64px; padding: 0; border: 2px solid var(--purple); border-radius: 50%; background: var(--panel); color: var(--ink); font-size: 1.25rem; font-weight: 700; }
+    .mobile-data-button.faulty { background: color-mix(in srgb, var(--amber) 17%, var(--panel)); border-color: var(--amber); }
+    .mobile-x-flag, .mobile-z-flag { position: absolute; right: -.2rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 2px solid var(--panel); border-radius: 50%; font-size: .875rem; font-weight: 700; color: var(--paper); }
+    .mobile-x-flag { bottom: -.2rem; background: var(--amber); }
+    .mobile-z-flag { top: -.2rem; background: var(--purple); }
+    .mobile-code-links { display: block; width: 100%; height: 60px; }
+    .mobile-code-links .check-wire { stroke-width: 2.5; }
+    .mobile-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mobile-check { display: grid; justify-items: center; gap: .3rem; min-width: 0; margin-inline: .25rem; padding: .65rem .25rem; border: 1px solid var(--teal); border-radius: .65rem; background: color-mix(in srgb, var(--teal) 7%, var(--panel)); }
+    .mobile-check.detected { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 10%, var(--panel)); }
+    .mobile-check > strong { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .35rem; font-size: 1rem; }
+    .mobile-check > strong > span, .mobile-check-pair { font-size: .875rem; color: var(--muted); }
+    .mobile-check output { font-size: 1.75rem; line-height: 1.2; color: var(--teal); }
+    .mobile-check.detected output { color: var(--amber); }
+    .mobile-helper-label { margin: .65rem 0 0; }
+    .input-controls .control-label { width: 100%; }
+    .phase-toggle, .action-controls .button { min-height: 48px; font-size: .875rem; }
+    .state-branches { flex-direction: column; }
+    .branch { min-width: 0; }
+    .branch strong { white-space: normal; }
+  }
   @media (max-width: 420px) {
     .input-controls .control-label { width: 100%; }
     .section-label, .check-name { font-size: 19px; }

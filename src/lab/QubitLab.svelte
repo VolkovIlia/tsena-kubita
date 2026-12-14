@@ -166,18 +166,20 @@
 </script>
 
 {#snippet amplitude(a: Complex, bit: number, id: string)}
-  <svg class="amplitude" class:second={bit === BIT_VALUES[1]} viewBox="0 0 124 142" role="img"
-    aria-label={fill(t.common.amplitudeLabel, { state: stateLabel(bit), real: numberFormat.format(a.re), imaginary: numberFormat.format(a.im) })}>
-    <defs><marker {id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
-    <text class="state-name" x="62" y="17" text-anchor="middle">{stateLabel(bit)}</text>
-    <circle class="unit-circle" cx="62" cy="72" r="37" />
-    <path class="axis" d="M 19 72 H 105 M 62 29 V 115" />
-    <text class="axis-label" x="99" y="89">{t.common.realAxis}</text>
-    <text class="axis-label" x="68" y="34">{t.common.imaginaryAxis}</text>
-    <line class="vector" x1="62" y1="72" x2={62 + a.re * 37} y2={72 - a.im * 37} marker-end={`url(#${id})`} />
-    <circle class="tip" cx={62 + a.re * 37} cy={72 - a.im * 37} r="2.5" />
-    <text class="coefficient" x="62" y="136" text-anchor="middle">{amplitudeText(a)}</text>
-  </svg>
+  <div class="amplitude-cell">
+    <span class="state-name" aria-hidden="true">{stateLabel(bit)}</span>
+    <svg class="amplitude" class:second={bit === BIT_VALUES[1]} viewBox="0 0 124 124" role="img"
+      aria-label={fill(t.common.amplitudeLabel, { state: stateLabel(bit), real: numberFormat.format(a.re), imaginary: numberFormat.format(a.im) })}>
+      <defs><marker {id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+      <circle class="unit-circle" cx="62" cy="62" r="37" />
+      <path class="axis" d="M 19 62 H 105 M 62 19 V 105" />
+      <text class="axis-label" x="112" y="83" text-anchor="end">{t.common.realAxis}</text>
+      <text class="axis-label" x="68" y="23">{t.common.imaginaryAxis}</text>
+      <line class="vector" x1="62" y1="62" x2={62 + a.re * 37} y2={62 - a.im * 37} marker-end={`url(#${id})`} />
+      <circle class="tip" cx={62 + a.re * 37} cy={62 - a.im * 37} r="2.5" />
+    </svg>
+    <span class="coefficient" aria-hidden="true">{amplitudeText(a)}</span>
+  </div>
 {/snippet}
 
 <div class="lab-grid qubit-lab">
@@ -249,7 +251,7 @@
           <button type="button" class="button secondary" aria-pressed={selectedPreparation === kind} onclick={() => prepare(kind)}>{fill(t.single.prepare, { state: notation.preparation[kind] })}</button>
         {/each}
       </div>
-      <div class="control-row">
+      <div class="control-row gate-buttons">
         <button type="button" class="button secondary gate-button" onclick={hadamard}>{t.single.hGate}</button>
         <button type="button" class="button secondary gate-button" onclick={zGate}>{t.single.zGate}</button>
       </div>
@@ -306,16 +308,17 @@
   .ensemble-member { min-width: 0; }
   .member-weight { margin: 0 0 .15rem; }
   .amplitude-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
-  .amplitude { --vector: var(--blue); width: 100%; max-height: 165px; overflow: visible; }
+  .amplitude-cell { display: grid; justify-items: center; align-content: start; gap: .15rem; min-width: 0; }
+  .amplitude { --vector: var(--blue); display: block; width: 100%; max-width: 140px; height: auto; overflow: visible; }
   .amplitude.second { --vector: var(--purple); }
   .unit-circle { fill: none; stroke: var(--line); stroke-width: 1.25; }
   .axis { fill: none; stroke: var(--line); stroke-width: 1; }
   .vector { stroke: var(--vector); stroke-width: 3; stroke-linecap: round; }
   .tip, marker path { fill: var(--vector); }
   svg text { fill: var(--ink); font-family: inherit; }
-  .state-name { font-size: 15px; font-weight: 600; }
-  .axis-label { font-size: 11px; fill: var(--muted); }
-  .coefficient { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .state-name { font-size: 1rem; font-weight: 600; }
+  .axis-label { font-size: 14px; fill: var(--muted); }
+  .coefficient { max-width: 100%; min-height: 1.45em; font-size: .875rem; line-height: 1.45; text-align: center; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .source-results { margin-top: 1.25rem; }
   .outcome-line { display: grid; grid-template-columns: 1fr; gap: .25rem; margin-top: .65rem; }
   .outcome-label { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-variant-numeric: tabular-nums; }
@@ -349,6 +352,16 @@
     .source-caption { min-height: 0; }
     .amplitude-pair { max-width: 360px; margin-inline: auto; }
     .source-results { margin-top: .7rem; }
+    .source-caption, .member-weight, .observed, .diagram-note, .control-note { font-size: .9375rem; }
+    .live-readout span, .history, .history-result small { font-size: .875rem; }
+    .qubit-lab .button { width: 100%; min-height: 48px; padding: .7rem .75rem; font-size: 1rem; white-space: normal; }
+    .control-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+    .gate-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .control-label, .phase-control { font-size: 1rem; }
+    .phase-control > span { flex-wrap: wrap; }
+    .phase-control output { margin-inline-start: auto; white-space: nowrap; }
+    input[type="range"] { min-height: 48px; margin: 0; }
+    .science summary { min-height: 48px; padding-block: .65rem; font-size: .9375rem; }
   }
   @container (max-width: 520px) {
     .sources { grid-template-columns: minmax(0, 1fr); gap: 2rem; }

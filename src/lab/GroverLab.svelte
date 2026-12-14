@@ -42,7 +42,7 @@
   function batch() { const fresh = sampleAmplitudes(prepared, config.sampleSize); counts = counts.map((c, i) => c + fresh[i]); onDiscover?.("grover-statistics"); }
 </script>
 
-<div class="lab-grid">
+<div class="lab-grid grover-lab">
   <section class="bench grover-bench" aria-label={t.bench}>
     <div class="bench-top"><p class="eyebrow">{t.bench}</p><span class="readout">N = {n}</span></div>
     <p class="muted small">{t.chooseTarget}</p>
@@ -95,5 +95,25 @@
   .result-strip span { display: block; font-size: .7rem; color: var(--muted); }.result-strip strong { display: block; font-size: 1.6rem; font-weight: 550; font-variant-numeric: tabular-nums; margin-top: 4px; }
   .small-actions { margin-top: 8px; }.small-actions button { font-size: .78rem; }
   .narrator { margin-top: 20px; font-size: .9rem; min-height: 3em; }
-  @media(max-width:540px) { .answers { gap: 7px; }.answer-number { font-size: .75rem; }.answer-probability { font-size: .69rem; }.amplitude-well { height: 74px; }.result-strip strong { font-size: 1.2rem; }.result-strip span { font-size: .65rem; } }
+  @media (max-width: 560px) {
+    .bench-top { flex-wrap: wrap; align-items: center; }
+    .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+    .answer { grid-template-columns: minmax(0, 1fr) 40px; grid-template-rows: auto auto; justify-items: start; gap: 5px 4px; padding: 12px 8px; min-height: 100px; }
+    .answer-number { grid-column: 1; grid-row: 1; align-self: end; font-size: 1rem; }
+    .answer-probability { grid-column: 1; grid-row: 2; align-self: start; font-size: .875rem; }
+    .amplitude-well { grid-column: 2; grid-row: 1 / 3; height: 76px; }
+    .target-star { top: 4px; right: 6px; font-size: .875rem; }
+    .result-strip { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .result-strip > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; }
+    .result-strip span { font-size: .9375rem; }
+    .result-strip strong { margin: 0; font-size: 1.25rem; text-align: end; }
+    .grover-lab .button { width: 100%; min-height: 48px; padding: .7rem .75rem; font-size: 1rem; white-space: normal; }
+    .control-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+    .small-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .control-label { font-size: 1rem; }
+    select { width: 100%; min-width: 0; min-height: 48px; font-size: 1rem; }
+    .small, .narrator { font-size: .9375rem; }
+    .science summary { min-height: 48px; padding-block: .65rem; font-size: .9375rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .amplitude-bar { transition: none; } }
 </style>

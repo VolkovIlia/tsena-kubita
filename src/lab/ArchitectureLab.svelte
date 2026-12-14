@@ -19,6 +19,7 @@
   let measured = $state<RegisterComponent | null>(null);
   let registerHistory = $state<string[]>([]);
   let basisGrid = $state<HTMLDivElement | null>(null);
+  let mobileBasisGrid = $state<HTMLDivElement | null>(null);
   let qpus = $state<QpuCount>(DEMO.initialQpus);
   let topology = $state<Topology>("chain");
   let link = $state<LinkKind>("quantum");
@@ -35,6 +36,14 @@
   const register = $derived(prepareRegister(registerQubits, preparation));
   const basisColumns = $derived(2 ** Math.ceil(registerQubits / 2));
   const denseBasis = $derived(registerQubits > 4);
+  // Pagination is a view of the same amplitudes, never an operation on the state.
+  const mobilePageBits = 4;
+  const mobilePageSize = 2 ** mobilePageBits;
+  const mobileColumns = 4;
+  const mobileGroup = $derived(Math.floor(inspectedBasis / mobilePageSize));
+  const mobilePrefixes = $derived(Array.from({ length: Math.ceil(register.dimension / mobilePageSize) }, (_, group) =>
+    register.components[group * mobilePageSize].word.slice(0, Math.max(0, registerQubits - mobilePageBits))));
+  const mobileComponents = $derived(register.components.slice(mobileGroup * mobilePageSize, (mobileGroup + 1) * mobilePageSize));
   const inspected = $derived(register.components[inspectedBasis]);
   const probabilityFormat = new Intl.NumberFormat("ru-RU", { style: "percent", maximumFractionDigits: REGISTER.probabilityDecimals });
   const amplitudeText = (index: number) => register.components[index].amplitude === 0
@@ -94,19 +103,24 @@
     onDiscover?.("architecture-register");
   }
 
-  async function moveBasis(event: KeyboardEvent) {
+  function chooseBasisGroup(group: number) {
+    const wrapped = (group + mobilePrefixes.length) % mobilePrefixes.length;
+    inspectedBasis = Math.min(register.dimension - 1, wrapped * mobilePageSize + inspectedBasis % mobilePageSize);
+  }
+
+  async function moveBasis(event: KeyboardEvent, columns = basisColumns, grid = basisGrid) {
     let next = inspectedBasis;
     if (event.key === "ArrowLeft") next--;
     else if (event.key === "ArrowRight") next++;
-    else if (event.key === "ArrowUp") next -= basisColumns;
-    else if (event.key === "ArrowDown") next += basisColumns;
+    else if (event.key === "ArrowUp") next -= columns;
+    else if (event.key === "ArrowDown") next += columns;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = register.dimension - 1;
     else return;
     event.preventDefault();
     inspectedBasis = Math.max(0, Math.min(register.dimension - 1, next));
     await tick();
-    basisGrid?.querySelector<HTMLButtonElement>(`[data-basis="${inspectedBasis}"]`)?.focus();
+    grid?.querySelector<HTMLButtonElement>(`[data-basis="${inspectedBasis}"]`)?.focus();
   }
 
   function replay() {
@@ -205,7 +219,7 @@
       </div>
       <div class="basis-heading">
         <strong>{fill(t.basisHeading, { dimension: String(register.dimension) })}</strong>
-        <p>{t.basisExplore}</p>
+        <p class:desktop-basis-help={denseBasis}>{t.basisExplore}</p>
       </div>
       <div
         class="basis-grid" class:dense={denseBasis} style:--basis-columns={basisColumns}
@@ -228,10 +242,54 @@
           </button>
         {/each}
       </div>
+      {#if denseBasis}
+        <div class="mobile-basis">
+          <svg class="mobile-overview" viewBox="0 0 {basisColumns * 10} {(register.dimension / basisColumns) * 10}" role="img" aria-label={fill(t.basisOverviewLabel, { dimension: String(register.dimension), word: inspected.word })}>
+            {#each register.components as component}
+              <rect
+                class="overview-cell" class:nonzero={component.amplitude !== 0} class:measured={measured?.index === component.index}
+                x={(component.index % basisColumns) * 10 + 1} y={Math.floor(component.index / basisColumns) * 10 + 1}
+                width="8" height="8" rx=".8"
+              />
+            {/each}
+            <rect class="overview-group" x=".4" y={(mobileGroup * mobilePageSize / basisColumns) * 10 + .4} width={basisColumns * 10 - .8} height={(mobilePageSize / basisColumns) * 10 - .8} rx="1" />
+            <rect class="overview-inspected" x={(inspectedBasis % basisColumns) * 10 + .6} y={Math.floor(inspectedBasis / basisColumns) * 10 + .6} width="8.8" height="8.8" rx="1" />
+          </svg>
+          <p class="mobile-overview-help">{t.basisOverviewHelp}</p>
+          <div class="basis-group-controls">
+            <button class="button secondary group-step" aria-label={t.basisPreviousGroup} onclick={() => chooseBasisGroup(mobileGroup - 1)}><span aria-hidden="true">←</span></button>
+            <label class="basis-prefix-picker">
+              <span>{t.basisGroupLabel}</span>
+              <select value={mobileGroup} onchange={(event) => chooseBasisGroup(Number(event.currentTarget.value))}>
+                {#each mobilePrefixes as prefix, group}<option value={group}>{prefix}</option>{/each}
+              </select>
+            </label>
+            <button class="button secondary group-step" aria-label={t.basisNextGroup} onclick={() => chooseBasisGroup(mobileGroup + 1)}><span aria-hidden="true">→</span></button>
+          </div>
+          <div class="mobile-picker-heading">
+            <strong>{t.basisSuffixLabel}</strong>
+            <span>{fill(t.basisGroupCounter, { current: String(mobileGroup + 1), total: String(mobilePrefixes.length) })}</span>
+          </div>
+          <div class="mobile-state-picker" style:--picker-columns={mobileColumns} bind:this={mobileBasisGrid} role="group" aria-label={t.basisMobileGridLabel}>
+            {#each mobileComponents as component}
+              <button
+                class="mobile-state" class:nonzero={component.amplitude !== 0}
+                class:inspected={inspectedBasis === component.index} class:measured={measured?.index === component.index}
+                data-basis={component.index} tabindex={inspectedBasis === component.index ? 0 : -1}
+                aria-pressed={inspectedBasis === component.index}
+                aria-label={fill(t.basisCell, { word: component.word, amplitude: amplitudeText(component.index), probability: probabilityFormat.format(component.probability) })}
+                onfocus={() => (inspectedBasis = component.index)} onclick={() => (inspectedBasis = component.index)}
+                onkeydown={(event) => moveBasis(event, mobileColumns, mobileBasisGrid)}
+              ><code aria-hidden="true">{component.word.slice(-mobilePageBits)}</code><span aria-hidden="true">{amplitudeText(component.index)}</span></button>
+            {/each}
+          </div>
+        </div>
+      {/if}
       <div class="basis-inspector">
+        <span class="inspector-caption">{t.basisSelected}</span>
         <strong>{fill(t.measuredWord, { word: inspected.word })}</strong>
-        <span>{fill(t.amplitudeLabel, { value: amplitudeText(inspected.index) })}</span>
-        <span>{fill(t.probabilityLabel, { value: probabilityFormat.format(inspected.probability) })}</span>
+        <span class="inspector-value"><small>{t.basisAmplitude}</small><span>{fill(t.amplitudeLabel, { value: amplitudeText(inspected.index) })}</span></span>
+        <span class="inspector-value"><small>{t.basisProbability}</small><span>{fill(t.probabilityLabel, { value: probabilityFormat.format(inspected.probability) })}</span></span>
       </div>
       <div class="basis-legend">
         <span><i class="amplitude-key" aria-hidden="true"></i>{t.nonzeroLegend}</span>
@@ -492,6 +550,7 @@
   .basis-inspector { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .3rem .85rem; padding: .75rem .25rem .45rem; font-variant-numeric: tabular-nums; }
   .basis-inspector strong { font-family: var(--font-mono, monospace); font-size: 1.1rem; }
   .basis-inspector > span { font-size: .75rem; color: var(--muted); }
+  .inspector-caption, .inspector-value small, .mobile-basis { display: none; }
   .basis-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .85rem; color: var(--muted); font-size: .65rem; }
   .basis-legend > span { display: inline-flex; align-items: center; gap: .3rem; }
   .amplitude-key, .measurement-key { display: inline-block; width: .55rem; height: .55rem; border-radius: 2px; background: var(--teal); }
@@ -587,6 +646,38 @@
   .width-note p { color: var(--muted); line-height: 1.55; }
   .science p, .science li { font-size: .78rem; line-height: 1.6; }
   .science p { margin: .8rem 0; }.science ul { padding-left: 1.1rem; }
+  @media (max-width: 800px), (pointer: coarse) and (max-width: 1050px) {
+    .basis-grid.dense, .desktop-basis-help { display: none; }
+    .mobile-basis { display: block; margin-top: .75rem; }
+    .mobile-overview { display: block; width: min(100%, 14rem); height: auto; margin: 0 auto; }
+    .overview-cell { fill: var(--panel); stroke: var(--line); stroke-width: .4; }
+    .overview-cell.nonzero { fill: color-mix(in srgb, var(--teal) 48%, var(--panel)); stroke: var(--teal); }
+    .overview-cell.measured { fill: var(--accent); stroke: var(--accent); }
+    .overview-group { fill: none; stroke: var(--purple); stroke-width: .8; }
+    .overview-inspected { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+    .mobile-overview-help { margin: .65rem auto .85rem; max-width: 25rem; font-size: .82rem; line-height: 1.5; text-align: center; color: var(--muted); }
+    .basis-group-controls { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: end; gap: .5rem; max-width: 25rem; margin: 0 auto; }
+    .group-step { width: 48px; min-height: 48px; padding: 0; font-size: 1.3rem; }
+    .basis-prefix-picker { display: grid; gap: .3rem; min-width: 0; font-size: .82rem; color: var(--muted); }
+    .basis-prefix-picker select { width: 100%; min-width: 0; min-height: 48px; padding: .5rem; font-size: 1rem; font-family: var(--font-mono, monospace); color: var(--ink); }
+    .mobile-picker-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .6rem; max-width: 25rem; margin: .85rem auto .5rem; font-size: .82rem; }
+    .mobile-picker-heading > span { font-size: .75rem; color: var(--muted); }
+    .mobile-state-picker { display: grid; grid-template-columns: repeat(var(--picker-columns), minmax(44px, 1fr)); gap: .5rem; max-width: 25rem; margin: 0 auto; }
+    .mobile-state { display: grid; place-content: center; gap: .25rem; min-width: 44px; min-height: 56px; padding: .35rem .1rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--muted); background: var(--panel); }
+    .mobile-state.nonzero { background: color-mix(in srgb, var(--teal) 12%, var(--panel)); border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); color: var(--ink); }
+    .mobile-state.inspected { outline: 2px solid var(--ink); outline-offset: 1px; color: var(--ink); }
+    .mobile-state.measured { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+    .mobile-state code { font-size: 1rem; white-space: nowrap; }
+    .mobile-state > span { font-size: .78rem; }
+    .basis-inspector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; max-width: 25rem; margin: .85rem auto .65rem; padding: .85rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); text-align: center; }
+    .basis-inspector .inspector-caption { display: block; grid-column: 1 / -1; color: var(--muted); font-size: .78rem; }
+    .basis-inspector > strong { grid-column: 1 / -1; font-size: 1.5rem; overflow-wrap: anywhere; }
+    .basis-inspector .inspector-value { display: grid; gap: .2rem; color: var(--ink); font-size: 1rem; }
+    .inspector-value small { display: block; color: var(--muted); font-size: .75rem; }
+    .basis-legend { font-size: .75rem; }
+    .register-result strong { font-size: 1.15rem; }
+    .register-result > span, .register-measurement > p { font-size: .82rem; }
+  }
   @media (max-width: 420px) {
     .architecture-controls .button, .topology-controls .button, .link-controls .button { padding-inline: .65rem; font-size: .76rem; }
     .program-gates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

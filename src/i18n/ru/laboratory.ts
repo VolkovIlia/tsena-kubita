@@ -2,6 +2,7 @@ import type { LabId } from "../../lab/navigation";
 
 export const laboratory = {
   title: "Цена кубита", edition: "Открытая лаборатория", home: "На главную", labs: "Все опыты", notebook: "Блокнот", sound: "Звук", theme: "Сменить тему",
+  mobileNavigation: "Быстрые переходы внутри опыта", mobileModel: "Модель", mobileControls: "Параметры",
   heroKicker: "Интерактивная история о квантовых вычислениях",
   heroTitle: ["Один атом.", "Непростая цена."],
   heroLead: "Почему кубит — не случайный бит? Какой атом лучше держит удар? И почему больше квантовых процессоров не всегда значит быстрее?",
