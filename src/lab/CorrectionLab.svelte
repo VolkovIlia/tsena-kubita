@@ -76,7 +76,7 @@
 
 <div class="lab-grid correction-lab">
   <div class="bench">
-    <div class="control-row input-controls" role="group" aria-label={t.inputLabel}>
+    <div class="control-row input-controls" data-parameters role="group" aria-label={t.inputLabel}>
       <span class="control-label">{t.inputLabel}</span>
       {#each DEMO.states as state}
         <button class="button secondary ket-button" aria-pressed={input === state} onclick={() => chooseInput(state)}>{t.inputs[state]}</button>
@@ -271,6 +271,11 @@
   .fidelity-meter { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; margin: -.25rem 0 .5rem; }
   .fidelity-meter span { display: block; height: 100%; background: var(--teal); transition: width 180ms ease-out; }
   .science p { font-size: .78rem; line-height: 1.6; margin: .8rem 0; }
+  @media (max-width: 800px), (pointer: coarse) and (max-width: 1050px) {
+    .resources > div > span, .side-note, .syndrome-readout > p { font-size: .875rem; }
+    .resources > div { min-width: 0; }
+    .resources > div > span { overflow-wrap: anywhere; }
+  }
   @media (max-width: 800px) {
     .repetition-code { display: none; }
     .mobile-repetition { display: block; max-width: 30rem; margin: 1rem auto; }

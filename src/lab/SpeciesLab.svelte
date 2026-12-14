@@ -177,7 +177,7 @@
           <text class="axis-caption" x="375" y="379" text-anchor="middle">{t.arena.recoilAxis} · {t.common.mmPerSecond}</text>
         </svg>
         <div class="mobile-charts">
-          <div class="mobile-chart-controls">
+          <div class="mobile-chart-controls" data-parameters>
             <label class="control-label"><span>{t.arena.temperature}<output>{fmt(temperatureMicroK)} {t.common.microkelvin}</output></span><input type="range" aria-label={t.arena.temperature} min={ATOM_SETTINGS.recoil.temperatureMinMicroK} max={ATOM_SETTINGS.recoil.temperatureMaxMicroK} step=".1" bind:value={temperatureMicroK} /></label>
             <div class="mobile-runbar"><button class="button primary" onclick={sendPhotons}>{t.arena.photon} <ArrowIcon /></button><button class="button secondary" onclick={() => { absorbed = false; }}>{t.arena.undoPhoton}</button></div>
           </div>

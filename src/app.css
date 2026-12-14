@@ -114,8 +114,8 @@ svg { max-width: 100%; }svg text { font-family: inherit; fill: currentColor; }
 @media (max-width: 1050px) { .catalog-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }.hero { gap: 28px; }.header-nav { gap: 14px; }.lab-grid { grid-template-columns: minmax(0, 1.65fr) minmax(240px, 1fr); }.bench { padding: 20px; }.chapter-preview > a { padding: 18px 15px; }.chapter-preview strong { font-size: .78rem; } }
 .route-dots .route-number { display: none; }
 .mobile-lab-nav { display: none; }
-.bench, .lab-side { scroll-margin-block: 16px 104px; }
-.bench:focus, .lab-side:focus { outline: none; }
+.bench, .lab-side, [data-parameters] { scroll-margin-block: 16px 104px; }
+.bench:focus, .lab-side:focus, [data-parameters]:focus { outline: none; }
 .controls, .lab-side > * { min-width: 0; }
 .control-label > span { flex-wrap: wrap; }
 .control-label output { margin-left: auto; }

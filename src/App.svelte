@@ -47,7 +47,11 @@
 
   function jumpToExperiment(part: "model" | "controls") {
     const active = document.querySelector<HTMLElement>(".experiment-page:not([hidden])");
-    const target = active?.querySelector<HTMLElement>(part === "model" ? ".bench" : ".lab-side");
+    const inlineControls = Array.from(active?.querySelectorAll<HTMLElement>("[data-parameters]") ?? [])
+      .find((element) => element.getClientRects().length > 0);
+    const target = part === "model"
+      ? active?.querySelector<HTMLElement>(".bench")
+      : inlineControls ?? active?.querySelector<HTMLElement>(".lab-side");
     if (!target) return;
     target.tabIndex = -1;
     target.focus({ preventScroll: true });
