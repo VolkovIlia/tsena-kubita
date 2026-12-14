@@ -1,0 +1,3 @@
+/* Variables used by the retained, independently tested arithmetic components. */
+:root { --map-land: #ebe5d6; --map-house: #d9cfba; --map-road: #ffffff; --map-edge: #cbbfa6; --map-water: #a7cbe8; --map-park: #c4ddb0; --map-route: #1a73e8; --map-pin: #d93025; }
+.ex-core { --ex: var(--core); }.ex-cores { --ex: var(--cores); }.ex-gpu { --ex: var(--gpu); }.ex-qc { --ex: var(--qc); }
