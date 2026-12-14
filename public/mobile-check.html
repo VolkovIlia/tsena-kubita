@@ -105,7 +105,13 @@
         resizeObserver = new ResizeObserver(scheduleInspect);
         resizeObserver.observe(screen.contentDocument.documentElement);
         screen.contentWindow.addEventListener('resize', scheduleInspect);
-        scheduleInspect();
+        const syncScene = () => {
+          const route = screen.contentWindow.location.hash.slice(1).replace(/^story\//, 'lab/');
+          if (Array.from(scene.options).some(option => option.value === route)) scene.value = route;
+          scheduleInspect();
+        };
+        screen.contentWindow.addEventListener('hashchange', syncScene);
+        syncScene();
       });
       width.addEventListener('change', resize);
       height.addEventListener('change', resize);
