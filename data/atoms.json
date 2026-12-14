@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "checked": "2026-12-14",
+  "sources": {
+    "steckNa": {
+      "title": "Daniel A. Steck — Sodium D Line Data, revision 2.3.4, tables 2, 3, 6",
+      "url": "https://steck.us/alkalidata/sodiumnumbers.pdf",
+      "kind": "atomic-data",
+      "verified": true
+    },
+    "steckRb": {
+      "title": "Daniel A. Steck — Rubidium 87 D Line Data, revision 2.3.4, tables 2, 3, 5, 6",
+      "url": "https://steck.us/alkalidata/rubidium87numbers.pdf",
+      "kind": "atomic-data",
+      "verified": true
+    },
+    "steckCs": {
+      "title": "Daniel A. Steck — Cesium D Line Data, revision 2.3.4, tables 2, 3, 6",
+      "url": "https://steck.us/alkalidata/cesiumnumbers.pdf",
+      "kind": "atomic-data",
+      "verified": true
+    },
+    "ybData": {
+      "title": "Kroeze, Kristensen, Pucher — 171Yb Reference Data, tables 2 and 5",
+      "url": "https://arxiv.org/abs/2509.04416",
+      "kind": "atomic-data",
+      "verified": true
+    },
+    "rbProcessor": {
+      "title": "Bluvstein et al. — A quantum processor based on coherent transport of entangled atom arrays, Nature 604 (2022)",
+      "url": "https://www.nature.com/articles/s41586-022-04592-6",
+      "kind": "experiment",
+      "verified": true
+    },
+    "naTweezers": {
+      "title": "Aliyu et al. — D1 magic wavelength tweezers for scaling atom arrays, PR Research 3 (2021)",
+      "url": "https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.3.043059",
+      "kind": "experiment",
+      "verified": true
+    },
+    "ybQubits": {
+      "title": "Jenkins et al. — Ytterbium Nuclear-Spin Qubits in an Optical Tweezer Array, PRX 12 (2022)",
+      "url": "https://journals.aps.org/prx/abstract/10.1103/PhysRevX.12.021027",
+      "kind": "experiment",
+      "verified": true
+    },
+    "dipoleTraps": {
+      "title": "Grimm, Weidemuller, Ovchinnikov — Optical dipole traps for neutral atoms",
+      "url": "https://arxiv.org/abs/physics/9902072",
+      "kind": "theory",
+      "verified": true
+    }
+  },
+  "constants": {
+    "planckJs": { "value": 6.62607015e-34, "unit": "J s", "source": "steckRb", "verified": true },
+    "atomicMassKg": { "value": 1.6605390666e-27, "unit": "kg", "source": "steckRb", "verified": true },
+    "boltzmannJPerK": { "value": 1.380649e-23, "unit": "J/K", "source": "steckRb", "verified": true }
+  },
+  "species": [
+    {
+      "id": "na23", "symbol": "Na", "isotope": 23,
+      "massU": { "value": 22.98976928, "unit": "u", "source": "steckNa", "verified": true },
+      "nuclearSpin": { "value": 1.5, "unit": "quantum-number-I", "source": "steckNa", "verified": true },
+      "d2WavelengthNm": { "value": 589.1583264, "unit": "nm", "source": "steckNa", "verified": true },
+      "recoilReferenceMmPerS": { "value": 29.461, "unit": "mm/s", "source": "steckNa", "verified": true },
+      "memory": {
+        "kind": "quadratic",
+        "coefficient": { "value": 2218.3, "unit": "Hz/G^2", "source": "steckNa", "verified": true }
+      },
+      "sourceIds": ["steckNa", "naTweezers"]
+    },
+    {
+      "id": "rb87", "symbol": "Rb", "isotope": 87,
+      "massU": { "value": 86.90918, "unit": "u", "source": "steckRb", "verified": true },
+      "nuclearSpin": { "value": 1.5, "unit": "quantum-number-I", "source": "steckRb", "verified": true },
+      "d2WavelengthNm": { "value": 780.241209686, "unit": "nm", "source": "steckRb", "verified": true },
+      "recoilReferenceMmPerS": { "value": 5.8845, "unit": "mm/s", "source": "steckRb", "verified": true },
+      "memory": {
+        "kind": "quadratic",
+        "coefficient": { "value": 575.15, "unit": "Hz/G^2", "source": "steckRb", "verified": true }
+      },
+      "sourceIds": ["steckRb", "rbProcessor"]
+    },
+    {
+      "id": "cs133", "symbol": "Cs", "isotope": 133,
+      "massU": { "value": 132.90545196, "unit": "u", "source": "steckCs", "verified": true },
+      "nuclearSpin": { "value": 3.5, "unit": "quantum-number-I", "source": "steckCs", "verified": true },
+      "d2WavelengthNm": { "value": 852.34727582, "unit": "nm", "source": "steckCs", "verified": true },
+      "recoilReferenceMmPerS": { "value": 3.5225, "unit": "mm/s", "source": "steckCs", "verified": true },
+      "memory": {
+        "kind": "quadratic",
+        "coefficient": { "value": 427.45, "unit": "Hz/G^2", "source": "steckCs", "verified": true }
+      },
+      "sourceIds": ["steckCs"]
+    },
+    {
+      "id": "yb171", "symbol": "Yb", "isotope": 171,
+      "massU": { "value": 170.936331515, "unit": "u", "source": "ybData", "verified": true },
+      "nuclearSpin": { "value": 0.5, "unit": "quantum-number-I", "source": "ybData", "verified": true },
+      "d2WavelengthNm": null,
+      "recoilReferenceMmPerS": null,
+      "memory": {
+        "kind": "linear",
+        "coefficient": { "value": 750.5, "unit": "Hz/G", "source": "ybData", "verified": true }
+      },
+      "sourceIds": ["ybData", "ybQubits"]
+    }
+  ],
+  "rb87Apparatus": {
+    "hyperfineFrequencyHz": { "value": 6834682610.90429, "unit": "Hz", "source": "steckRb", "verified": true },
+    "encodingSource": "rbProcessor",
+    "levelZero": { "F": 1, "mF": 0 },
+    "levelOne": { "F": 2, "mF": 0 }
+  },
+  "teaching": {
+    "kind": "educational-choice-not-hardware-benchmark",
+    "notes": "Pulse rates, loss, readout flips, curvature, displacement, sampling counts and default noise are editable teaching scenarios. They are not measured performance of these elements or a laboratory.",
+    "pulse": {
+      "rabiHz": 25000,
+      "rabiMaxHz": 100000,
+      "durationUs": 10,
+      "durationMaxUs": 80,
+      "detuningMaxHz": 100000,
+      "batchShots": 200,
+      "lossDefault": 0,
+      "lossMax": 0.4,
+      "readoutFlipDefault": 0,
+      "readoutFlipMax": 0.3,
+      "seed": 2317187
+    },
+    "ramsey": {
+      "biasGauss": 0.1,
+      "biasHighGauss": 1,
+      "biasMaxGauss": 1.2,
+      "sigmaMilliGauss": 1,
+      "sigmaMaxMilliGauss": 5,
+      "timeMs": 250,
+      "timeMaxMs": 1000,
+      "shots": 200,
+      "seed": 73157
+    },
+    "recoil": { "temperatureMicroK": 1, "temperatureMinMicroK": 0.1, "temperatureMaxMicroK": 30 },
+    "trap": {
+      "referenceSpecies": "rb87",
+      "referenceFrequencyHz": 100000,
+      "curvatureScaleMin": 0.25,
+      "curvatureScaleMax": 4,
+      "initialDisplacementM": 2e-8,
+      "timeMaxUs": 20,
+      "timeUs": 5
+    }
+  }
+}
