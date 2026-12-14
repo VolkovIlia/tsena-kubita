@@ -1,16 +1,24 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, tick } from "svelte";
   import { fill, fmtNum, fmtPercent } from "../i18n/format";
   import { architecture as t } from "../i18n/ru/architecture";
   import {
     ARCHITECTURE_DEMO as DEMO, ARCHITECTURE_SOURCES as SOURCES,
+    REGISTER_DEMO as REGISTER, CORRECTION_DEMO,
     analyzeCircuit, analyzeShots, moduleForSlot, swapPlacement, topologyEdges,
-    type ArchitectureMode, type LinkKind, type QpuCount, type Topology,
+    prepareRegister, samplePreparedRegister,
+    type ArchitectureMode, type LinkKind, type QpuCount, type Topology, type RegisterPreparation, type RegisterComponent,
   } from "../model/architecture";
   import { animate } from "../ui/motion";
 
   let { onDiscover }: { onDiscover?: (id: string) => void } = $props();
-  let mode = $state<ArchitectureMode>("circuit");
+  let mode = $state<ArchitectureMode>("register");
+  let registerQubits = $state<number>(REGISTER.initialQubits);
+  let preparation = $state<RegisterPreparation>(REGISTER.initialPreparation);
+  let inspectedBasis = $state(0);
+  let measured = $state<RegisterComponent | null>(null);
+  let registerHistory = $state<string[]>([]);
+  let basisGrid = $state<HTMLDivElement | null>(null);
   let qpus = $state<QpuCount>(DEMO.initialQpus);
   let topology = $state<Topology>("chain");
   let link = $state<LinkKind>("quantum");
@@ -23,6 +31,18 @@
   let shotProgress = $state(1);
   let cancelAnimation = () => {};
   onDestroy(() => cancelAnimation());
+
+  const register = $derived(prepareRegister(registerQubits, preparation));
+  const basisColumns = $derived(2 ** Math.ceil(registerQubits / 2));
+  const denseBasis = $derived(registerQubits > 4);
+  const inspected = $derived(register.components[inspectedBasis]);
+  const probabilityFormat = new Intl.NumberFormat("ru-RU", { style: "percent", maximumFractionDigits: REGISTER.probabilityDecimals });
+  const amplitudeText = (index: number) => register.components[index].amplitude === 0
+    ? t.zeroAmplitude : fill(t.rootAmplitude, { n: String(register.nonzeroComponents) });
+  const ghzFormula = $derived(fill(t.ghzFormula, { zeros: register.components[0].word, ones: register.components[register.dimension - 1].word }));
+  const preparationNote = $derived(preparation === "uniform"
+    ? fill(t.productNote, { dimension: String(register.dimension) })
+    : registerQubits === 1 ? t.singleGhzNote : t.ghzNote);
 
   const circuit = $derived(analyzeCircuit({ placement, qpus, topology, link, remoteGateUnits: remoteUnits, remoteFaultProbability: remoteFault }));
   const route = $derived(circuit.routes[gateIndex]);
@@ -47,6 +67,47 @@
         : circuit.swaps > 0 ? fill(t.routed, { swaps: String(circuit.swaps) })
           : t.direct,
   );
+
+  function resetRegisterReadout() {
+    inspectedBasis = 0;
+    measured = null;
+    registerHistory = [];
+  }
+
+  function chooseRegisterWidth(next: number) {
+    registerQubits = next;
+    resetRegisterReadout();
+    onDiscover?.("architecture-register");
+  }
+
+  function choosePreparation(next: RegisterPreparation) {
+    preparation = next;
+    resetRegisterReadout();
+    onDiscover?.("architecture-register");
+  }
+
+  function measureRegister() {
+    const result = samplePreparedRegister(registerQubits, preparation, Math.random);
+    measured = result;
+    inspectedBasis = result.index;
+    registerHistory = [result.word, ...registerHistory].slice(0, REGISTER.historyLimit);
+    onDiscover?.("architecture-register");
+  }
+
+  async function moveBasis(event: KeyboardEvent) {
+    let next = inspectedBasis;
+    if (event.key === "ArrowLeft") next--;
+    else if (event.key === "ArrowRight") next++;
+    else if (event.key === "ArrowUp") next -= basisColumns;
+    else if (event.key === "ArrowDown") next += basisColumns;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = register.dimension - 1;
+    else return;
+    event.preventDefault();
+    inspectedBasis = Math.max(0, Math.min(register.dimension - 1, next));
+    await tick();
+    basisGrid?.querySelector<HTMLButtonElement>(`[data-basis="${inspectedBasis}"]`)?.focus();
+  }
 
   function replay() {
     cancelAnimation();
@@ -94,19 +155,104 @@
   <div class="bench">
     <div class="controls architecture-controls">
       <div class="control-row" role="group" aria-label={t.modeLabel}>
-        {#each ["shots", "circuit"] as m}
+        {#each ["register", "shots", "circuit"] as m}
           <button class="button secondary" aria-pressed={mode === m} onclick={() => chooseMode(m as ArchitectureMode)}>{t.modes[m as ArchitectureMode]}</button>
         {/each}
       </div>
-      <div class="control-row qpu-controls" role="group" aria-label={t.qpuLabel}>
-        <span class="control-label">{t.qpuLabel}</span>
-        {#each DEMO.qpuCounts as count}
-          <button class="button secondary number-button" aria-pressed={qpus === count} onclick={() => chooseQpus(count)}>{count}</button>
-        {/each}
-      </div>
+      {#if mode !== "register"}
+        <div class="control-row qpu-controls" role="group" aria-label={t.qpuLabel}>
+          <span class="control-label">{t.qpuLabel}</span>
+          {#each DEMO.qpuCounts as count}
+            <button class="button secondary number-button" aria-pressed={qpus === count} onclick={() => chooseQpus(count)}>{count}</button>
+          {/each}
+        </div>
+      {/if}
     </div>
 
-    {#if mode === "shots"}
+    {#if mode === "register"}
+      <div class="bench-heading">
+        <h3>{t.registerHeading}</h3>
+        <p>{t.registerLead}</p>
+      </div>
+      <div class="controls register-controls">
+        <label class="control-label range-label">
+          <span>{fill(t.registerCount, { n: String(registerQubits) })}</span>
+          <input type="range" min={REGISTER.minQubits} max={REGISTER.maxQubits} step={1} value={registerQubits} oninput={(event) => chooseRegisterWidth(Number(event.currentTarget.value))} />
+        </label>
+        <div class="control-row" role="group" aria-label={t.preparationLabel}>
+          {#each REGISTER.preparations as value}
+            <button class="button secondary" aria-pressed={preparation === value} onclick={() => choosePreparation(value)}>{t.preparations[value]}</button>
+          {/each}
+        </div>
+      </div>
+      <ol class="register-rack" aria-label={t.carriersLabel}>
+        {#each Array.from({ length: registerQubits }, (_, q) => q) as q}
+          <li aria-label={measured ? fill(t.carrierOutcome, { n: String(q + 1), bit: measured.word[q] }) : fill(t.carrier, { n: String(q + 1) })}>
+            <svg viewBox="0 0 56 56" aria-hidden="true">
+              <circle class="carrier-orbit" cx="28" cy="28" r="24" />
+              <circle class="carrier-body" cx="28" cy="28" r="19" />
+              <circle class="carrier-dot" cx="28" cy="4" r="3" />
+              <text x="28" y="29" dominant-baseline="middle" text-anchor="middle">{fill(t.carrier, { n: String(q + 1) })}</text>
+            </svg>
+            {#if measured}<strong class="carrier-bit">{measured.word[q]}</strong>{/if}
+          </li>
+        {/each}
+      </ol>
+      <div class="register-preparation">
+        <span class="eyebrow">{t.beforeMeasurement}</span>
+        <strong class="register-formula">{#if preparation === "uniform"}{t.plusKet}<sup>{fill(t.tensorPower, { n: String(registerQubits) })}</sup>{:else}{ghzFormula}{/if}</strong>
+        <p>{preparationNote}</p>
+      </div>
+      <div class="basis-heading">
+        <strong>{fill(t.basisHeading, { dimension: String(register.dimension) })}</strong>
+        <p>{t.basisExplore}</p>
+      </div>
+      <div
+        class="basis-grid" class:dense={denseBasis} style:--basis-columns={basisColumns}
+        bind:this={basisGrid} role="group" aria-label={t.basisGridLabel}
+      >
+        {#each register.components as component}
+          <button
+            class="basis-cell" class:nonzero={component.amplitude !== 0}
+            class:inspected={inspectedBasis === component.index} class:measured={measured?.index === component.index}
+            data-basis={component.index} tabindex={inspectedBasis === component.index ? 0 : -1}
+            aria-pressed={inspectedBasis === component.index}
+            aria-label={fill(t.basisCell, { word: component.word, amplitude: amplitudeText(component.index), probability: probabilityFormat.format(component.probability) })}
+            onpointerenter={() => (inspectedBasis = component.index)}
+            onfocus={() => (inspectedBasis = component.index)} onclick={() => (inspectedBasis = component.index)} onkeydown={moveBasis}
+          >
+            {#if !denseBasis}
+              <code aria-hidden="true">{fill(t.measuredWord, { word: component.word })}</code>
+              <span aria-hidden="true">{fill(t.amplitudeLabel, { value: amplitudeText(component.index) })}</span>
+            {:else}<span class="cell-dot" aria-hidden="true"></span>{/if}
+          </button>
+        {/each}
+      </div>
+      <div class="basis-inspector">
+        <strong>{fill(t.measuredWord, { word: inspected.word })}</strong>
+        <span>{fill(t.amplitudeLabel, { value: amplitudeText(inspected.index) })}</span>
+        <span>{fill(t.probabilityLabel, { value: probabilityFormat.format(inspected.probability) })}</span>
+      </div>
+      <div class="basis-legend">
+        <span><i class="amplitude-key" aria-hidden="true"></i>{t.nonzeroLegend}</span>
+        <span><i class="measurement-key" aria-hidden="true"></i>{t.measuredLegend}</span>
+      </div>
+      <div class="register-measurement">
+        <button class="button primary" onclick={measureRegister}>{t.measureRegister}</button>
+        <output class="register-result" aria-live="polite" aria-label={t.measurementLabel}>
+          <strong>{measured ? fill(t.measuredWord, { word: measured.word }) : t.noMeasurement}</strong>
+          {#if measured}<span>{fill(t.measurementProbability, { p: probabilityFormat.format(measured.probability) })}</span>{/if}
+        </output>
+        <p>{fill(t.measurementRule, { n: String(registerQubits) })}</p>
+        {#if registerHistory.length}
+          <div class="measurement-history" role="group" aria-label={t.measurementHistory}>
+            <span>{t.measurementHistory}</span>
+            {#each registerHistory as word}<code>{word}</code>{/each}
+          </div>
+        {/if}
+      </div>
+      <p class="unit-note">{t.basisHint}</p>
+    {:else if mode === "shots"}
       <div class="bench-heading">
         <h3>{t.shotHeading}</h3>
         <p>{t.shotLead}</p>
@@ -224,7 +370,23 @@
   </div>
 
   <aside class="lab-side">
-    {#if mode === "shots"}
+    {#if mode === "register"}
+      <div class="metric-pair register-metrics">
+        <div class="readout small-readout"><span>{t.registerWidth}</span><strong>{registerQubits}</strong></div>
+        <div class="readout small-readout"><span>{t.dimensionLabel}</span><strong>{fill(t.dimensionFormula, { sup: "⁰¹²³⁴⁵⁶⁷⁸"[registerQubits], n: String(register.dimension) })}</strong></div>
+      </div>
+      <p class="insight">{t.registerInsight}</p>
+      <section class="resource-map" aria-label={t.resourcesTitle}>
+        <h3 class="eyebrow">{t.resourcesTitle}</h3>
+        <dl>
+          <div><dt>{t.resourceCpu}</dt><dd>{t.resourceCpuNote}</dd></div>
+          <div><dt>{t.resourceRegister}</dt><dd>{t.resourceRegisterNote}</dd></div>
+          <div><dt>{t.resourceQpu}</dt><dd>{t.resourceQpuNote}</dd></div>
+        </dl>
+      </section>
+      <p class="register-limit">{t.registerLimit}</p>
+      <p class="side-note">{fill(t.protectionNote, { physical: String(CORRECTION_DEMO.physicalQubits) })}</p>
+    {:else if mode === "shots"}
       <div class="readout"><span>{t.shotsTime}</span><strong>{fill(t.timeValue, { n: fmtNum(queue.duration) })}</strong></div>
       <div class="readout small-readout"><span>{t.shotsSpeedup}</span><strong>{fill(t.speedupValue, { n: fmtNum(queue.speedup) })}</strong></div>
       <div class="readout small-readout"><span>{t.shotsWidth}</span><strong>{queue.circuitWidth}</strong></div>
@@ -258,17 +420,29 @@
     {/if}
     <details class="science">
       <summary>{t.scienceTitle}</summary>
-      <p>{fill(t.routingScience, { n: String(DEMO.swapCnotCount) })}</p>
-      <p>{fill(t.timeScience, { local: String(DEMO.localGateUnits) })}</p>
-      <p>{fill(t.errorScience, { p: fmtPercent(DEMO.localFaultProbability) })}</p>
-      <p>{fill(t.widthScience, { shown: String(DEMO.slots), capacity: String(DEMO.qubitsPerQpu) })}</p>
-      <p>{t.cuttingScience}</p>
-      <ul>
-        <li><a href={SOURCES.routing} target="_blank" rel="noreferrer">{t.sources.routing}</a></li>
-        <li><a href={SOURCES.distributed} target="_blank" rel="noreferrer">{t.sources.distributed}</a></li>
-        <li><a href={SOURCES.repetitions} target="_blank" rel="noreferrer">{t.sources.repetitions}</a></li>
-        <li><a href={SOURCES.cutting} target="_blank" rel="noreferrer">{t.sources.cutting}</a></li>
-      </ul>
+      {#if mode === "register"}
+        <p class="register-science-formula">{t.registerFormula}</p>
+        <p>{t.registerScience}</p>
+        <p>{t.registerProductScience}</p>
+        <p>{t.registerMeasurementScience}</p>
+        <p>{t.registerCompactScience}</p>
+        <ul>
+          <li><a href={SOURCES.register} target="_blank" rel="noreferrer">{t.sources.register}</a></li>
+          <li><a href={SOURCES.correction} target="_blank" rel="noreferrer">{t.sources.correction}</a></li>
+        </ul>
+      {:else}
+        <p>{fill(t.routingScience, { n: String(DEMO.swapCnotCount) })}</p>
+        <p>{fill(t.timeScience, { local: String(DEMO.localGateUnits) })}</p>
+        <p>{fill(t.errorScience, { p: fmtPercent(DEMO.localFaultProbability) })}</p>
+        <p>{fill(t.widthScience, { shown: String(DEMO.slots), capacity: String(DEMO.qubitsPerQpu) })}</p>
+        <p>{t.cuttingScience}</p>
+        <ul>
+          <li><a href={SOURCES.routing} target="_blank" rel="noreferrer">{t.sources.routing}</a></li>
+          <li><a href={SOURCES.distributed} target="_blank" rel="noreferrer">{t.sources.distributed}</a></li>
+          <li><a href={SOURCES.repetitions} target="_blank" rel="noreferrer">{t.sources.repetitions}</a></li>
+          <li><a href={SOURCES.cutting} target="_blank" rel="noreferrer">{t.sources.cutting}</a></li>
+        </ul>
+      {/if}
     </details>
   </aside>
 </div>
@@ -286,6 +460,62 @@
   .bench-heading { margin-top: 1.4rem; }
   .bench-heading h3 { margin: 0 0 .45rem; font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.3; }
   .bench-heading p { color: var(--muted); font-size: .9rem; line-height: 1.55; margin: 0 0 .9rem; }
+  .register-controls { display: grid; gap: .65rem; }
+  .register-rack { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: 1.1rem 0 .8rem; padding: 0; list-style: none; }
+  .register-rack li { display: grid; justify-items: center; gap: .15rem; width: 46px; }
+  .register-rack svg { display: block; width: 100%; }
+  .carrier-orbit { fill: none; stroke: color-mix(in srgb, var(--teal) 35%, var(--line)); stroke-width: 1; }
+  .carrier-body { fill: color-mix(in srgb, var(--teal) 8%, var(--panel)); stroke: var(--teal); stroke-width: 1.5; }
+  .carrier-dot { fill: var(--teal); }
+  .register-rack text { fill: var(--ink); font-size: 15px; font-weight: 750; }
+  .carrier-bit { display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: .25rem; background: var(--ink); color: var(--paper); font-size: .85rem; }
+  .register-preparation { text-align: center; }
+  .register-preparation .eyebrow { font-size: .67rem; }
+  .register-formula { display: block; margin-top: .35rem; font-size: clamp(.95rem, 2.4vw, 1.2rem); overflow-wrap: anywhere; }
+  .register-preparation p { max-width: 35rem; margin: .55rem auto 0; color: var(--muted); font-size: .77rem; line-height: 1.55; }
+  .basis-heading { margin-top: 1.1rem; text-align: center; }
+  .basis-heading > strong { font-size: .84rem; }
+  .basis-heading p { margin: .35rem 0 .7rem; font-size: .72rem; color: var(--muted); line-height: 1.5; }
+  .basis-grid { display: grid; grid-template-columns: repeat(var(--basis-columns), minmax(0, 1fr)); gap: .35rem; max-width: 28rem; margin: 0 auto; }
+  .basis-grid.dense { max-width: 22rem; gap: 3px; }
+  .basis-cell { display: grid; place-content: center; gap: .25rem; min-width: 0; min-height: 44px; padding: .5rem .15rem; border: 1px solid var(--line); border-radius: .3rem; color: var(--muted); background: var(--panel); cursor: pointer; }
+  .basis-cell.nonzero { background: color-mix(in srgb, var(--teal) 12%, var(--panel)); border-color: color-mix(in srgb, var(--teal) 45%, var(--line)); color: var(--ink); }
+  .basis-cell code { font-size: .8rem; white-space: nowrap; }
+  .basis-cell > span { font-size: .64rem; }
+  .basis-grid.dense .basis-cell { aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 2px; }
+  .basis-grid.dense .basis-cell.nonzero { background: color-mix(in srgb, var(--teal) 48%, var(--panel)); }
+  .basis-cell.inspected { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
+  .basis-cell.measured { background: var(--accent) !important; color: var(--paper); border-color: var(--accent); }
+  .cell-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line); }
+  .nonzero .cell-dot { background: var(--teal); }
+  .measured .cell-dot { background: var(--paper); }
+  .basis-inspector { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .3rem .85rem; padding: .75rem .25rem .45rem; font-variant-numeric: tabular-nums; }
+  .basis-inspector strong { font-family: var(--font-mono, monospace); font-size: 1.1rem; }
+  .basis-inspector > span { font-size: .75rem; color: var(--muted); }
+  .basis-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .85rem; color: var(--muted); font-size: .65rem; }
+  .basis-legend > span { display: inline-flex; align-items: center; gap: .3rem; }
+  .amplitude-key, .measurement-key { display: inline-block; width: .55rem; height: .55rem; border-radius: 2px; background: var(--teal); }
+  .measurement-key { background: var(--accent); }
+  .register-measurement { display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center; border-top: 1px solid var(--line); padding-top: .9rem; margin-top: .9rem; }
+  .register-measurement .button { font-size: .8rem; }
+  .register-result { display: grid; gap: .2rem; min-height: 2.5rem; align-content: center; }
+  .register-result strong { font-family: var(--font-mono, monospace); font-size: 1.05rem; }
+  .register-result > span { color: var(--muted); font-size: .7rem; }
+  .register-measurement > p { flex-basis: 100%; font-size: .74rem; color: var(--muted); line-height: 1.5; margin: 0; }
+  .measurement-history { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; width: 100%; color: var(--muted); }
+  .measurement-history > span { width: 100%; font-size: .65rem; }
+  .measurement-history code { font-size: .7rem; border: 1px solid var(--line); padding: .15rem .3rem; border-radius: .25rem; }
+  .register-metrics { grid-template-columns: .8fr 1.2fr; }
+  .register-metrics .readout strong { font-size: clamp(1.3rem, 3vw, 1.65rem); }
+  .resource-map h3 { margin: 0; font-size: .7rem; }
+  .resource-map dl { margin: .55rem 0 0; }
+  .resource-map dl > div { border-left: 3px solid var(--line); padding-left: .65rem; margin-top: .8rem; }
+  .resource-map dl > div:nth-child(2) { border-color: var(--teal); }
+  .resource-map dl > div:nth-child(3) { border-color: var(--purple); }
+  .resource-map dt { font-weight: 750; font-size: .8rem; }
+  .resource-map dd { margin: .25rem 0 0; color: var(--muted); font-size: .74rem; line-height: 1.5; }
+  .register-limit { font-size: .78rem; line-height: 1.6; border-top: 1px solid var(--line); padding-top: .8rem; }
+  .register-science-formula { font-family: var(--font-mono, monospace); overflow-wrap: anywhere; }
   .network { position: relative; width: 100%; aspect-ratio: 640 / 420; margin-top: .35rem; }
   .network svg { display: block; width: 100%; height: auto; overflow: visible; }
   .qpu-frame { fill: color-mix(in srgb, var(--teal) 4%, var(--panel)); stroke: color-mix(in srgb, var(--teal) 28%, var(--line)); stroke-width: 1.5; }

@@ -1,9 +1,67 @@
 import { describe, expect, it } from "vitest";
 import {
-  ARCHITECTURE_DEMO, CORRECTION_DEMO, analyzeCircuit, analyzeShots, correctBitFlip,
+  ARCHITECTURE_DEMO, CORRECTION_DEMO, REGISTER_DEMO, analyzeCircuit, analyzeShots, correctBitFlip,
   dataWord, distributeShots, encodedFidelity, encodedState, routeGate, shortestPath,
-  swapPlacement, syndromeOf, toggleFault, topologyEdges,
+  swapPlacement, syndromeOf, toggleFault, topologyEdges, prepareRegister, registerWord, samplePreparedRegister,
 } from "./architecture";
+
+describe("register width and one measured word", () => {
+  it("doubles the full basis with each carrier and keeps both preparations normalized", () => {
+    let previousDimension = 1;
+    for (let n = REGISTER_DEMO.minQubits; n <= REGISTER_DEMO.maxQubits; n++) {
+      for (const preparation of REGISTER_DEMO.preparations) {
+        const state = prepareRegister(n, preparation);
+        expect(state.dimension).toBe(previousDimension * 2);
+        expect(state.components).toHaveLength(2 ** n);
+        expect(new Set(state.components.map((component) => component.word)).size).toBe(state.dimension);
+        expect(state.components.every((component) => component.word.length === n)).toBe(true);
+        expect(state.components.reduce((sum, component) => sum + component.probability, 0)).toBeCloseTo(1, 12);
+        expect(state.nonzeroComponents).toBe(preparation === "uniform" ? 2 ** n : 2);
+        for (const component of state.components.filter((component) => component.probability > 0)) {
+          expect(component.amplitude).toBeCloseTo(preparation === "uniform" ? 1 / Math.sqrt(2 ** n) : Math.SQRT1_2, 12);
+        }
+      }
+      previousDimension *= 2;
+    }
+  });
+
+  it("distinguishes independent uniform bits from the correlated GHZ preparation", () => {
+    const product = prepareRegister(3, "uniform");
+    const ghz = prepareRegister(3, "ghz");
+    expect(product.entangled).toBe(false);
+    expect(ghz.entangled).toBe(true);
+    for (const state of [product, ghz]) {
+      for (let q = 0; q < state.qubits; q++) {
+        expect(state.components.filter((component) => component.word[q] === "1").reduce((sum, component) => sum + component.probability, 0)).toBeCloseTo(0.5, 12);
+      }
+    }
+    expect(product.components[1].probability).toBeCloseTo(1 / 8, 12);
+    expect(ghz.components.filter((component) => component.probability > 0).map((component) => component.word)).toEqual(["000", "111"]);
+    expect(prepareRegister(1, "ghz").entangled).toBe(false);
+    expect(prepareRegister(1, "ghz").components).toEqual(prepareRegister(1, "uniform").components);
+  });
+
+  it("one joint measurement yields exactly one fixed-width word, including rare endpoints", () => {
+    for (let i = 0; i < 256; i++) {
+      const sample = samplePreparedRegister(8, "uniform", () => (i + 0.5) / 256);
+      expect(sample.index).toBe(i);
+      expect(sample.word).toBe(i.toString(2).padStart(8, "0"));
+      expect(sample.probability).toBeCloseTo(1 / 256, 12);
+    }
+    expect(samplePreparedRegister(8, "uniform", () => 0).word).toBe("00000000");
+    expect(samplePreparedRegister(8, "uniform", () => 1 - Number.EPSILON).word).toBe("11111111");
+    expect(samplePreparedRegister(4, "ghz", () => 0.25).word).toBe("0000");
+    expect(samplePreparedRegister(4, "ghz", () => 0.75).word).toBe("1111");
+    expect(registerWord(4, 3)).toBe("100");
+    expect(registerWord(1, 3)).toBe("001");
+  });
+
+  it("rejects unsupported widths, words and random draws", () => {
+    for (const n of [0, 9, 1.5, NaN]) expect(() => prepareRegister(n, "uniform")).toThrow(RangeError);
+    for (const i of [-1, 8, 0.5]) expect(() => registerWord(i, 3)).toThrow(RangeError);
+    for (const draw of [-1, 1, NaN]) expect(() => samplePreparedRegister(3, "uniform", () => draw)).toThrow(RangeError);
+  });
+});
 
 describe("architecture: topology and a fully restored routing path", () => {
   it("finds the shortest chain path, while a ring/full graph supplies the missing edge", () => {

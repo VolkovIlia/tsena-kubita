@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowIcon from "./lab/ArrowIcon.svelte";
   import { onMount } from "svelte";
   import { laboratory as t } from "./i18n/ru/laboratory";
   import QubitLab from "./lab/QubitLab.svelte";
@@ -139,7 +140,7 @@
           <p class="eyebrow hero-kicker"><span class="tiny-rule"></span>{t.heroKicker}</p>
           <h1 tabindex="-1">{t.heroTitle[0]}<br /><span>{t.heroTitle[1]}</span></h1>
           <p class="hero-lead">{t.heroLead}</p>
-          <div class="hero-actions"><a class="button primary" href={labLink("qubit", "story")}>{t.heroAction}<span aria-hidden="true">↗</span></a><a class="text-link" href="#laboratory">{t.heroExplore}<span aria-hidden="true">→</span></a></div>
+          <div class="hero-actions"><a class="button primary" href={labLink("qubit", "story")}>{t.heroAction}<span aria-hidden="true"><ArrowIcon /></span></a><a class="text-link" href="#laboratory">{t.heroExplore}<span aria-hidden="true">→</span></a></div>
           <p class="hero-hint">{t.heroHint}</p>
         </div>
         <div class="hero-experiment">
@@ -163,14 +164,14 @@
           <p class="hero-caption">{t.heroFootnote}</p>
         </div>
       </div>
-      <div class="chapter-preview">{#each featured as id, i}<a href={labLink(id)} style:--lab-color={"var(--" + t.chapters[id].color + ")"}><span class="preview-number">0{i + 1}</span><span><span class="eyebrow">{t.chapters[id].tag}</span><strong>{t.chapters[id].title}</strong></span><span aria-hidden="true">↗</span></a>{/each}</div>
+      <div class="chapter-preview">{#each featured as id, i}<a href={labLink(id)} style:--lab-color={"var(--" + t.chapters[id].color + ")"}><span class="preview-number">0{i + 1}</span><span><span class="eyebrow">{t.chapters[id].tag}</span><strong>{t.chapters[id].title}</strong></span><span aria-hidden="true"><ArrowIcon /></span></a>{/each}</div>
     </section>
 
     <section class="catalog-page" hidden={route.page !== "catalog"}>
       <div class="page-heading"><p class="eyebrow">{t.catalogKicker}</p><h1 tabindex="-1">{t.catalogTitle}</h1><p>{t.catalogLead}</p></div>
       <div class="catalog-grid">{#each LAB_IDS as id, i}
         <a class="lab-card" href={labLink(id)} style:--lab-color={"var(--" + t.chapters[id].color + ")"}>
-          <div class="card-top"><span class="lab-index">{String(i + 1).padStart(2, "0")}</span><span class="eyebrow">{t.chapters[id].tag}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+          <div class="card-top"><span class="lab-index">{String(i + 1).padStart(2, "0")}</span><span class="eyebrow">{t.chapters[id].tag}</span><span class="card-arrow" aria-hidden="true"><ArrowIcon /></span></div>
           <div class="card-illustration" aria-hidden="true"><span>{t.chapters[id].symbol}</span><i></i><i></i><i></i></div>
           <h2>{t.chapters[id].title}</h2><p>{t.chapters[id].description}</p>
           <span class="card-status" class:observed={(book[id]?.length ?? 0) > 0}>{(book[id]?.length ?? 0) > 0 ? "✓ " + t.observed : t.open + " →"}</span>
@@ -199,6 +200,6 @@
       </section>
     {/each}
   </main>
-  <footer class="site-footer"><p>{t.footer}</p><div><span>{t.version}</span><a href="https://github.com/VolkovIlia/tsena-kubita" target="_blank" rel="noreferrer">{t.source}<span class="sr-only"> · {t.newPage}</span> ↗</a></div></footer>
+  <footer class="site-footer"><p>{t.footer}</p><div><span>{t.version}</span><a href="https://github.com/VolkovIlia/tsena-kubita" target="_blank" rel="noreferrer">{t.source}<span class="sr-only"> · {t.newPage}</span> <ArrowIcon /></a></div></footer>
 </div>
 {#if toast}<div class="discovery-toast" role="status"><span aria-hidden="true">✦</span>{t.toast}</div>{/if}

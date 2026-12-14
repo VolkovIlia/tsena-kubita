@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArrowIcon from "./ArrowIcon.svelte";
   import { onDestroy } from "svelte";
   import { atomsRu as t } from "../i18n/ru/atoms";
   import {
@@ -134,7 +135,7 @@
 <div class="species-lab">
   <nav class="mode-tabs" aria-label={t.arena.modesLabel}>
     {#each modes as next, i}
-      <button class:chosen={mode === next} aria-pressed={mode === next} onclick={() => changeMode(next)}><span>0{i + 1}</span>{t.arena.modes[next]}<span class="mode-symbol" aria-hidden="true">{next === "recoil" ? "↗" : next === "ramsey" ? "φ" : "∿"}</span></button>
+      <button class:chosen={mode === next} aria-pressed={mode === next} onclick={() => changeMode(next)}><span>0{i + 1}</span>{t.arena.modes[next]}<span class="mode-symbol" aria-hidden="true">{#if next === "recoil"}<ArrowIcon />{:else}{next === "ramsey" ? "φ" : "∿"}{/if}</span></button>
     {/each}
   </nav>
 
@@ -172,7 +173,7 @@
           <text class="axis-caption" x="375" y="379" text-anchor="middle">{t.arena.recoilAxis} · {t.common.mmPerSecond}</text>
         </svg>
         <div class="chart-legend"><span class="before-key">{t.common.before}</span><span class="after-key">{t.common.after}</span><span>{t.arena.recoilDelta} Δv</span></div>
-        <div class="control-row experiment-actions"><button class="button primary" onclick={sendPhotons}>{t.arena.photon} ↗</button><button class="button secondary" onclick={() => { absorbed = false; }}>{t.arena.undoPhoton}</button></div>
+        <div class="control-row experiment-actions"><button class="button primary" onclick={sendPhotons}>{t.arena.photon} <ArrowIcon /></button><button class="button secondary" onclick={() => { absorbed = false; }}>{t.arena.undoPhoton}</button></div>
         <p class="scope-note">{t.arena.ybNoD2}</p>
         <div class="insight"><p>{t.arena.recoilInsight}</p></div>
       {:else if mode === "ramsey"}
@@ -254,7 +255,7 @@
       <section class="controls">
         {#if mode === "recoil"}
           <h2>{t.arena.d2}</h2>
-          <label class="control-label"><span>{t.arena.temperature}<output>{fmt(temperatureMicroK)} {t.common.microkelvin}</output></span><input type="range" min={ATOM_SETTINGS.recoil.temperatureMinMicroK} max={ATOM_SETTINGS.recoil.temperatureMaxMicroK} step=".1" bind:value={temperatureMicroK} /></label>
+          <label class="control-label"><span>{t.arena.temperature}<output>{fmt(temperatureMicroK)} {t.common.microkelvin}</output></span><input type="range" aria-label={t.arena.temperature} min={ATOM_SETTINGS.recoil.temperatureMinMicroK} max={ATOM_SETTINGS.recoil.temperatureMaxMicroK} step=".1" bind:value={temperatureMicroK} /></label>
           <div class="thermal-table">
             <div class="table-heading"><span>{t.arena.thermal}</span><span>σv</span></div>
             {#each recoilAtoms as atom}<div class="thermal-row" style:--species={colors[atom.id]}><strong>{atom.isotope}{atom.symbol}</strong><output>{fmt(thermalVelocitySigma(atom, temperatureMicroK * 1e-6) * 1000)} {t.common.mmPerSecond}</output></div>{/each}
@@ -262,16 +263,16 @@
           <p class="microcopy">{t.arena.recoilWavelengthHint}</p>
         {:else if mode === "ramsey"}
           <h2>{t.arena.modes.ramsey}</h2>
-          <label class="control-label"><span>{t.arena.bias}<output>{detailed.format(biasGauss)} {t.common.gauss}</output></span><input type="range" min="0" max={ATOM_SETTINGS.ramsey.biasMaxGauss} step=".01" bind:value={biasGauss} oninput={clearSamples} /></label>
-          <label class="control-label"><span>{t.arena.noise}<output>{fmt(sigmaMilliGauss)} {t.common.milligauss}</output></span><input type="range" min="0" max={ATOM_SETTINGS.ramsey.sigmaMaxMilliGauss} step=".1" bind:value={sigmaMilliGauss} oninput={clearSamples} /></label>
-          <label class="control-label"><span>{t.arena.storage}<output>{fmt(timeMs)} {t.common.milliseconds}</output></span><input type="range" min="0" max={ATOM_SETTINGS.ramsey.timeMaxMs} step="10" bind:value={timeMs} oninput={clearSamples} /></label>
-          <label class="control-label"><span>{t.arena.analysis}<output>{fmt(phaseDeg)}{t.common.degrees}</output></span><input type="range" min="-180" max="180" step="1" bind:value={phaseDeg} oninput={clearSamples} /></label>
+          <label class="control-label"><span>{t.arena.bias}<output>{detailed.format(biasGauss)} {t.common.gauss}</output></span><input type="range" aria-label={t.arena.bias} min="0" max={ATOM_SETTINGS.ramsey.biasMaxGauss} step=".01" bind:value={biasGauss} oninput={clearSamples} /></label>
+          <label class="control-label"><span>{t.arena.noise}<output>{fmt(sigmaMilliGauss)} {t.common.milligauss}</output></span><input type="range" aria-label={t.arena.noise} min="0" max={ATOM_SETTINGS.ramsey.sigmaMaxMilliGauss} step=".1" bind:value={sigmaMilliGauss} oninput={clearSamples} /></label>
+          <label class="control-label"><span>{t.arena.storage}<output>{fmt(timeMs)} {t.common.milliseconds}</output></span><input type="range" aria-label={t.arena.storage} min="0" max={ATOM_SETTINGS.ramsey.timeMaxMs} step="10" bind:value={timeMs} oninput={clearSamples} /></label>
+          <label class="control-label"><span>{t.arena.analysis}<output>{fmt(phaseDeg)}{t.common.degrees}</output></span><input type="range" aria-label={t.arena.analysis} min="-180" max="180" step="1" bind:value={phaseDeg} oninput={clearSamples} /></label>
           <div class="presets"><button class="button secondary" onclick={() => ramseyPreset("small")}>{t.arena.smallField}<span>0,1 {t.common.gauss}</span></button><button class="button secondary" onclick={() => ramseyPreset("large")}>{t.arena.largeField}<span>1 {t.common.gauss}</span></button><button class="button secondary" onclick={() => ramseyPreset("zero")}>{t.arena.zeroField}<span>0</span></button><button class="button secondary" onclick={() => ramseyPreset("quiet")}>{t.arena.noNoise}<span>σ = 0</span></button></div>
           <p class="microcopy">{t.arena.ramseyBiasHint}</p>
         {:else}
           <h2>{t.arena.modes.trap}</h2>
-          <label class="control-label"><span>{t.arena.trapCurvature}<output>×{fmt(curvatureScale)}</output></span><input type="range" min={ATOM_SETTINGS.trap.curvatureScaleMin} max={ATOM_SETTINGS.trap.curvatureScaleMax} step=".05" bind:value={curvatureScale} oninput={stopMotion} /></label>
-          <label class="control-label"><span>{t.arena.trapTime}<output>{fmt(trapTimeUs)} {t.common.microseconds}</output></span><input type="range" min="0" max={ATOM_SETTINGS.trap.timeMaxUs} step=".05" bind:value={trapTimeUs} oninput={moveTime} /></label>
+          <label class="control-label"><span>{t.arena.trapCurvature}<output>×{fmt(curvatureScale)}</output></span><input type="range" aria-label={t.arena.trapCurvature} min={ATOM_SETTINGS.trap.curvatureScaleMin} max={ATOM_SETTINGS.trap.curvatureScaleMax} step=".05" bind:value={curvatureScale} oninput={stopMotion} /></label>
+          <label class="control-label"><span>{t.arena.trapTime}<output>{fmt(trapTimeUs)} {t.common.microseconds}</output></span><input type="range" aria-label={t.arena.trapTime} min="0" max={ATOM_SETTINGS.trap.timeMaxUs} step=".05" bind:value={trapTimeUs} oninput={moveTime} /></label>
           <div class="thermal-table"><div class="table-heading"><span>{t.arena.trapFrequency}</span><span>ω/2π</span></div>{#each trapPositions as point}<div class="thermal-row" style:--species={colors[point.atom.id]}><strong>{point.atom.isotope}{point.atom.symbol}</strong><output>{fmt(point.frequencyHz / 1000)} {t.common.khz}</output></div>{/each}</div>
           <p class="microcopy">{t.arena.trapReference(fmt(ATOM_SETTINGS.trap.referenceFrequencyHz / 1000))}</p>
         {/if}
@@ -291,7 +292,7 @@
             {@const selectedResult = results.find(({ atom }) => atom.id === selected)!.result}
             <div class="sensitivity"><span>{t.arena.sensitivity}</span><strong>{fmt(selectedResult.sensitivityHzPerGauss)} <small>{t.common.hzPerGauss}</small></strong></div>
           {/if}
-          <div class="element-sources">{#each selectedAtom.sourceIds as id}{@const source = ATOM_SOURCES[id as keyof typeof ATOM_SOURCES]}<a href={source.url} target="_blank" rel="noreferrer">{source.title.split(" — ")[0]} ↗</a>{/each}</div>
+          <div class="element-sources">{#each selectedAtom.sourceIds as id}{@const source = ATOM_SOURCES[id as keyof typeof ATOM_SOURCES]}<a href={source.url} target="_blank" rel="noreferrer">{source.title.split(" — ")[0]} <ArrowIcon /></a>{/each}</div>
         </div>
         <p class="microcopy final-note">{t.arena.notRanking}</p>
       </section>
