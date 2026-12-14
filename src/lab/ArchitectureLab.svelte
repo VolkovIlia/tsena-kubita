@@ -188,7 +188,7 @@
         <h3>{t.registerHeading}</h3>
         <p>{t.registerLead}</p>
       </div>
-      <div class="controls register-controls">
+      <div class="controls register-controls" data-parameters>
         <label class="control-label range-label">
           <span>{fill(t.registerCount, { n: String(registerQubits) })}</span>
           <input type="range" min={REGISTER.minQubits} max={REGISTER.maxQubits} step={1} value={registerQubits} oninput={(event) => chooseRegisterWidth(Number(event.currentTarget.value))} />
@@ -340,7 +340,7 @@
           </div>
         {/each}
       </div>
-      <div class="controls shot-controls">
+      <div class="controls shot-controls" data-parameters>
         <label class="control-label range-label">
           <span>{fill(t.shotCount, { n: String(shots) })}</span>
           <input type="range" min={DEMO.minShots} max={DEMO.maxShots} step={DEMO.shotStep} value={shots} oninput={(event) => { shots = Number(event.currentTarget.value); replay(); }} />
@@ -647,6 +647,7 @@
   .science p, .science li { font-size: .78rem; line-height: 1.6; }
   .science p { margin: .8rem 0; }.science ul { padding-left: 1.1rem; }
   @media (max-width: 800px), (pointer: coarse) and (max-width: 1050px) {
+    .resource-map dt, .resource-map dd, .side-note { font-size: .875rem; }
     .basis-grid.dense, .desktop-basis-help { display: none; }
     .mobile-basis { display: block; margin-top: .75rem; }
     .mobile-overview { display: block; width: min(100%, 14rem); height: auto; margin: 0 auto; }
