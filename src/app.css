@@ -38,7 +38,7 @@ button:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
 h1:focus, main:focus { outline: none; }
 .app-shell { max-width: 1280px; padding: 0 40px; margin: 0 auto; }
-.app-header { min-height: 106px; display: flex; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 1px solid var(--line); }
+.app-header { min-height: 106px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; border-bottom: 1px solid var(--line); }
 .wordmark { display: flex; gap: 13px; align-items: center; text-decoration: none; font-size: 1.12rem; font-weight: 650; letter-spacing: -.03em; }
 .wordmark small { display: block; font-size: .68rem; font-weight: 450; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin-top: 2px; }
 .brand-symbol { position: relative; font-family: Georgia, serif; font-style: italic; font-size: 3.2rem; line-height: 1; padding-right: 5px; }
@@ -121,7 +121,7 @@ svg { max-width: 100%; }svg text { font-family: inherit; fill: currentColor; }
 .control-label output { margin-left: auto; }
 .science > summary { min-height: 44px; }
 
-@media (max-width: 800px), (max-width: 1050px) and (pointer: coarse) {
+@media (max-width: 1180px) {
   .app-shell { padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right)); }
   .app-shell.has-mobile-nav { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   .hero { grid-template-columns: 1fr; padding-top: 42px; gap: 38px; }
@@ -155,11 +155,7 @@ svg { max-width: 100%; }svg text { font-family: inherit; fill: currentColor; }
   .has-mobile-nav ~ .discovery-toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .control-label { font-size: .9375rem; }
   select, input[type="number"], input[type="text"] { font-size: 1rem; }
-  input[type="range"] { appearance: none; -webkit-appearance: none; background: transparent; height: 44px; }
-  input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--line); border-radius: 6px; }
-  input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 2px solid var(--panel); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
-  input[type="range"]::-moz-range-track { height: 6px; background: var(--line); border-radius: 6px; }
-  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 2px solid var(--panel); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+
 }
 @media (max-width: 540px) {
   .app-shell { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
@@ -218,5 +214,51 @@ svg { max-width: 100%; }svg text { font-family: inherit; fill: currentColor; }
   .site-footer > div { flex-wrap: wrap; gap: 8px 20px; white-space: normal; }
   .site-footer a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
   .discovery-toast { font-size: .8125rem; }
+}
+/* A tablet has enough width for the experiment and its controls together.
+   Keep document scrolling and text zoom; never scale the whole scene to fit. */
+@media (min-width: 740px) and (max-width: 1180px) {
+  .app-shell { padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); }
+  .app-header { min-height: 68px; gap: 16px; }
+  .brand-symbol { font-size: 2.5rem; }
+  .wordmark { font-size: 1rem; gap: 10px; }
+  .wordmark small { font-size: .625rem; }
+  .header-nav { gap: 14px; }
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; padding: 28px 0; }
+  .hero h1 { font-size: clamp(2.2rem, 4.2vw, 3.2rem); margin-block: 16px; }
+  .hero-lead { font-size: .9375rem; line-height: 1.6; }
+  .hero-actions { margin-top: 20px; gap: 10px 16px; }
+  .hero-hint { margin-top: 12px; }
+  .hero-experiment { max-width: 480px; }
+  .chapter-preview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chapter-preview > a { padding: 16px 12px; border-right: 1px solid var(--line); border-bottom: 0; }
+  .chapter-preview > a:last-child { border-right: 0; }
+  .chapter-preview strong { font-size: .8125rem; }
+  .experiment-heading { padding: 16px 0; }
+  .experiment-context { margin-bottom: 6px; font-size: .8125rem; }
+  .experiment-heading h1 { font-size: clamp(1.7rem, 3.1vw, 2.25rem); }
+  .experiment-heading > p { margin-top: 6px; }
+  .route-dots { gap: 5px; margin-top: 8px; }
+  .route-dots a { width: 44px; min-height: 44px; }
+  .experiment-page .lab-grid { grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr); gap: 18px; }
+  .lab-grid > .bench { padding: 16px; }
+  .lab-side { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .controls { gap: 10px; }
+  .control-label { font-size: .875rem; gap: 4px; }
+  .control-label > span { gap: 4px 10px; }
+  select, input[type="number"], input[type="text"] { font-size: 1rem; }
+  .science { margin-top: 16px; padding-top: 12px; }
+  .site-footer { margin-top: 32px; }
+}
+@media (max-width: 1180px), (any-pointer: coarse) {
+  input[type="range"] { appearance: none; -webkit-appearance: none; background: transparent; height: 44px; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--line); border-radius: 6px; }
+  input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 2px solid var(--panel); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+  input[type="range"]::-moz-range-track { height: 6px; background: var(--line); border-radius: 6px; }
+  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border: 2px solid var(--panel); border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+}
+@media (any-pointer: coarse) {
+  .route-dots a { min-height: 44px; min-width: 44px; }
+  select, input[type="number"], input[type="text"] { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

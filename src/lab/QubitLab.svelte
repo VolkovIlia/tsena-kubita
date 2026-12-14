@@ -168,16 +168,18 @@
 {#snippet amplitude(a: Complex, bit: number, id: string)}
   <div class="amplitude-cell">
     <span class="state-name" aria-hidden="true">{stateLabel(bit)}</span>
-    <svg class="amplitude" class:second={bit === BIT_VALUES[1]} viewBox="0 0 124 124" role="img"
-      aria-label={fill(t.common.amplitudeLabel, { state: stateLabel(bit), real: numberFormat.format(a.re), imaginary: numberFormat.format(a.im) })}>
-      <defs><marker {id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
-      <circle class="unit-circle" cx="62" cy="62" r="37" />
-      <path class="axis" d="M 19 62 H 105 M 62 19 V 105" />
-      <text class="axis-label" x="112" y="83" text-anchor="end">{t.common.realAxis}</text>
-      <text class="axis-label" x="68" y="23">{t.common.imaginaryAxis}</text>
-      <line class="vector" x1="62" y1="62" x2={62 + a.re * 37} y2={62 - a.im * 37} marker-end={`url(#${id})`} />
-      <circle class="tip" cx={62 + a.re * 37} cy={62 - a.im * 37} r="2.5" />
-    </svg>
+    <div class="amplitude-plot">
+      <svg class="amplitude" class:second={bit === BIT_VALUES[1]} viewBox="12 12 100 100" role="img"
+        aria-label={fill(t.common.amplitudeLabel, { state: stateLabel(bit), real: numberFormat.format(a.re), imaginary: numberFormat.format(a.im) })}>
+        <defs><marker {id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+        <circle class="unit-circle" cx="62" cy="62" r="37" />
+        <path class="axis" d="M 19 62 H 105 M 62 19 V 105" />
+        <line class="vector" x1="62" y1="62" x2={62 + a.re * 37} y2={62 - a.im * 37} marker-end={`url(#${id})`} />
+        <circle class="tip" cx={62 + a.re * 37} cy={62 - a.im * 37} r="2.5" />
+      </svg>
+      <span class="axis-label axis-real" aria-hidden="true">{t.common.realAxis}</span>
+      <span class="axis-label axis-imaginary" aria-hidden="true">{t.common.imaginaryAxis}</span>
+    </div>
     <span class="coefficient" aria-hidden="true">{amplitudeText(a)}</span>
   </div>
 {/snippet}
@@ -193,7 +195,18 @@
       {#each displayedSources as source (source.key)}
         <section class="source" aria-label={source.title}>
           <h3>{source.title}</h3>
-          <p class="source-caption">{specimen ? t.single.measuredCaption : source.key === "pure" ? t.single.pureCaption : t.single.mixedCaption}</p>
+          <div class="source-results" aria-label={t.common.chartLabel}>
+            <p class="eyebrow">{t.common.theory}</p>
+            {#each BIT_VALUES as bit}
+              <div class="outcome-line">
+                <div class="outcome-label"><span class="detector-bit">{bit}</span><strong>{percent(source.probabilities[bit])}</strong></div>
+                <div class="probability-track" role="meter" aria-label={fill(t.common.probability, { outcome: String(bit), value: percent(source.probabilities[bit]) })} aria-valuenow={source.probabilities[bit]} aria-valuemin={BIT_VALUES[0]} aria-valuemax={BIT_VALUES[1]}>
+                  <span class:one={bit === BIT_VALUES[1]} style:width={`${source.probabilities[bit] * 100}%`}></span>
+                </div>
+                <span class="observed">{fill(t.common.observed, { count: numberFormat.format(source.counts[bit]) })}</span>
+              </div>
+            {/each}
+          </div>
           <div class="amplitude-ensemble">
             {#each displayMembers(source.state) as member, memberIndex}
               <div class="ensemble-member">
@@ -208,63 +221,22 @@
               </div>
             {/each}
           </div>
-          <div class="source-results" aria-label={t.common.chartLabel}>
-            <p class="eyebrow">{t.common.theory}</p>
-            {#each BIT_VALUES as bit}
-              <div class="outcome-line">
-                <div class="outcome-label"><span class="detector-bit">{bit}</span><strong>{percent(source.probabilities[bit])}</strong></div>
-                <div class="probability-track" role="meter" aria-label={fill(t.common.probability, { outcome: String(bit), value: percent(source.probabilities[bit]) })} aria-valuenow={source.probabilities[bit]} aria-valuemin={BIT_VALUES[0]} aria-valuemax={BIT_VALUES[1]}>
-                  <span class:one={bit === BIT_VALUES[1]} style:width={`${source.probabilities[bit] * 100}%`}></span>
-                </div>
-                <span class="observed">{fill(t.common.observed, { count: numberFormat.format(source.counts[bit]) })}</span>
-              </div>
-            {/each}
-          </div>
         </section>
       {/each}
     </div>
 
-    <p class="diagram-note">{t.single.arrows}</p>
     <div class="readout live-readout" aria-live="polite" aria-atomic="true">
       {sampleSize ? fill(t.common.sampleSize, { count: numberFormat.format(sampleSize) }) : t.common.emptySample}
       {#if notice}<span>{notice}</span>{/if}
     </div>
-    {#if history.length}
-      <div class="history" aria-label={t.common.lastReadings}>
-        <span>{t.common.lastReadings}</span>
-        <div class="history-strip">
-          {#each history as result, index}
-            <span class="history-result" class:latest={index === history.length - BIT_VALUES[1]}>
-              <small>{result.basis}</small><b>{result.pure} · {result.mixed}</b>
-            </span>
-          {/each}
-        </div>
-      </div>
-    {/if}
   </div>
 
   <aside class="lab-side">
-    <section class="controls" aria-label={t.single.preparation}>
-      <p class="control-label">{t.single.preparation}</p>
-      <div class="control-row prepare-buttons">
-        {#each QUBIT_PREPARATIONS as kind}
-          <button type="button" class="button secondary" aria-pressed={selectedPreparation === kind} onclick={() => prepare(kind)}>{fill(t.single.prepare, { state: notation.preparation[kind] })}</button>
-        {/each}
-      </div>
-      <div class="control-row gate-buttons">
-        <button type="button" class="button secondary gate-button" onclick={hadamard}>{t.single.hGate}</button>
-        <button type="button" class="button secondary gate-button" onclick={zGate}>{t.single.zGate}</button>
-      </div>
+    <section class="controls" aria-label={t.single.analyzer}>
+      <p class="control-label">{t.single.analyzer}</p>
       <label class="phase-control" for="qubit-relative-phase"><span>{t.common.phase}<output>{degrees(relativePhase)}</output></span>
         <input id="qubit-relative-phase" type="range" min={QUBIT_LAB.phase.min} max={QUBIT_LAB.phase.max} step={QUBIT_LAB.phase.step} value={relativePhase} aria-valuetext={degrees(relativePhase)} oninput={(event) => phaseChanged(event.currentTarget.valueAsNumber, false)} />
       </label>
-      <label class="phase-control" for="qubit-global-phase"><span>{t.common.globalPhase}<output>{degrees(globalPhase)}</output></span>
-        <input id="qubit-global-phase" type="range" min={QUBIT_LAB.phase.min} max={QUBIT_LAB.phase.max} step={QUBIT_LAB.phase.step} value={globalPhase} aria-valuetext={degrees(globalPhase)} oninput={(event) => phaseChanged(event.currentTarget.valueAsNumber, true)} />
-      </label>
-    </section>
-
-    <section class="controls" aria-label={t.single.analyzer}>
-      <p class="control-label">{t.single.analyzer}</p>
       <div class="analyzer-options">
         <button type="button" class="button secondary" aria-pressed={basis === "Z"} onclick={() => selectBasis("Z")}>{t.single.direct}</button>
         <button type="button" class="button secondary" aria-pressed={basis === "X"} onclick={() => selectBasis("X")}>{t.single.withH}</button>
@@ -279,13 +251,30 @@
         <button type="button" class="button secondary" onclick={() => { clearCounts(); notice = ""; narration = "cleared"; }}>{t.common.clear}</button>
         <button type="button" class="button secondary" onclick={reset}>{t.common.reset}</button>
       </div>
-      <p class="control-note">{t.single.repeatedPreparation}</p>
+    </section>
+
+    <section class="controls" aria-label={t.single.preparation}>
+      <p class="control-label">{t.single.preparation}</p>
+      <div class="control-row prepare-buttons">
+        {#each QUBIT_PREPARATIONS as kind}
+          <button type="button" class="button secondary" aria-pressed={selectedPreparation === kind} onclick={() => prepare(kind)}>{fill(t.single.prepare, { state: notation.preparation[kind] })}</button>
+        {/each}
+      </div>
+      <div class="control-row gate-buttons">
+        <button type="button" class="button secondary gate-button" onclick={hadamard}>{t.single.hGate}</button>
+        <button type="button" class="button secondary gate-button" onclick={zGate}>{t.single.zGate}</button>
+      </div>
+      <label class="phase-control" for="qubit-global-phase"><span>{t.common.globalPhase}<output>{degrees(globalPhase)}</output></span>
+        <input id="qubit-global-phase" type="range" min={QUBIT_LAB.phase.min} max={QUBIT_LAB.phase.max} step={QUBIT_LAB.phase.step} value={globalPhase} aria-valuetext={degrees(globalPhase)} oninput={(event) => phaseChanged(event.currentTarget.valueAsNumber, true)} />
+      </label>
     </section>
 
     <div class="insight" aria-live="polite"><p class="eyebrow">{t.common.narrator}</p><p>{narrator}</p></div>
     <div class="optional-experiment"><p class="eyebrow">{t.common.try}</p><p>{t.single.experiment}</p><button class="button secondary" type="button" onclick={reset}>{t.single.experimentAction}</button></div>
     <details class="science">
       <summary>{t.common.mathematics}</summary>
+      <p><strong>{t.single.pure}:</strong> {t.single.pureCaption}. <strong>{t.single.mixed}:</strong> {t.single.mixedCaption}.</p>
+      <p>{t.single.arrows}</p><p>{t.single.repeatedPreparation}</p>
       <p>{t.single.scienceBorn}</p><code>{notation.born}</code>
       <p>{t.single.scienceH}</p><code>{notation.hadamard}</code>
       <p>{t.single.scienceGlobal}</p><code>{notation.phase}</code>
@@ -294,6 +283,18 @@
     </details>
   </aside>
 </div>
+{#if history.length}
+  <div class="history" aria-label={t.common.lastReadings}>
+    <span>{t.common.lastReadings}</span>
+    <div class="history-strip">
+      {#each history as result, index}
+        <span class="history-result" class:latest={index === history.length - BIT_VALUES[1]}>
+          <small>{result.basis}</small><b>{result.pure} · {result.mixed}</b>
+        </span>
+      {/each}
+    </div>
+  </div>
+{/if}
 
 <style>
   .bench { container-type: inline-size; }
@@ -302,24 +303,25 @@
   h3 { margin: 0; font-size: 1.1rem; }
   .sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
   .source { min-width: 0; }
-  .source-caption, .member-weight, .observed, .diagram-note, .control-note { color: var(--muted); font-size: .83rem; }
-  .source-caption { margin: .45rem 0 .75rem; min-height: 2.5em; }
+  .member-weight, .observed, .control-note { color: var(--muted); font-size: .83rem; }
   .amplitude-ensemble { display: grid; gap: .75rem; }
   .ensemble-member { min-width: 0; }
   .member-weight { margin: 0 0 .15rem; }
   .amplitude-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
   .amplitude-cell { display: grid; justify-items: center; align-content: start; gap: .15rem; min-width: 0; }
-  .amplitude { --vector: var(--blue); display: block; width: 100%; max-width: 140px; height: auto; overflow: visible; }
+  .amplitude-plot { position: relative; width: 100%; max-width: 140px; }
+  .amplitude { --vector: var(--blue); display: block; width: 100%; height: auto; overflow: visible; }
   .amplitude.second { --vector: var(--purple); }
   .unit-circle { fill: none; stroke: var(--line); stroke-width: 1.25; }
   .axis { fill: none; stroke: var(--line); stroke-width: 1; }
   .vector { stroke: var(--vector); stroke-width: 3; stroke-linecap: round; }
   .tip, marker path { fill: var(--vector); }
-  svg text { fill: var(--ink); font-family: inherit; }
   .state-name { font-size: 1rem; font-weight: 600; }
-  .axis-label { font-size: 14px; fill: var(--muted); }
+  .axis-label { position: absolute; color: var(--muted); font-size: .875rem; line-height: 1.1; pointer-events: none; }
+  .axis-real { top: calc(50% + 5px); right: 0; }
+  .axis-imaginary { top: 0; left: calc(50% + 5px); }
   .coefficient { max-width: 100%; min-height: 1.45em; font-size: .875rem; line-height: 1.45; text-align: center; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-  .source-results { margin-top: 1.25rem; }
+  .source-results { margin: .8rem 0 1rem; }
   .outcome-line { display: grid; grid-template-columns: 1fr; gap: .25rem; margin-top: .65rem; }
   .outcome-label { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-variant-numeric: tabular-nums; }
   .detector-bit { font-size: 1.15rem; font-weight: 600; }
@@ -327,8 +329,7 @@
   .probability-track span { display: block; height: 100%; background: var(--blue); transition: width 180ms ease-out; }
   .probability-track span.one { background: var(--purple); }
   .observed { font-variant-numeric: tabular-nums; }
-  .diagram-note { max-width: 66ch; margin: 1.5rem 0 .9rem; }
-  .live-readout { display: grid; gap: .35rem; min-height: 2.5rem; }
+  .live-readout { display: grid; gap: .35rem; min-height: 2.5rem; margin-top: 1rem; }
   .live-readout span { color: var(--muted); font-size: .8rem; }
   .history { margin-top: 1rem; display: grid; gap: .5rem; font-size: .85rem; }
   .history-strip { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -338,7 +339,7 @@
   .phase-control { display: grid; gap: .3rem; margin-top: .8rem; }
   .phase-control > span { display: flex; justify-content: space-between; gap: .5rem; }
   .phase-control output { color: var(--muted); font-variant-numeric: tabular-nums; }
-  input[type="range"] { width: 100%; min-width: 0; min-height: 2rem; accent-color: var(--accent); }
+  input[type="range"] { width: 100%; min-width: 0; min-height: 44px; accent-color: var(--accent); }
   .analyzer-options { display: grid; gap: .4rem; }
   .control-note { margin: .6rem 0 0; }
   .prepare-buttons .button { flex: 1 1 auto; }
@@ -349,10 +350,9 @@
   .science code { display: block; overflow-wrap: anywhere; font-size: .85rem; padding: .4rem 0; }
   @media (max-width: 560px) {
     .sources { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .source-caption { min-height: 0; }
     .amplitude-pair { max-width: 360px; margin-inline: auto; }
     .source-results { margin-top: .7rem; }
-    .source-caption, .member-weight, .observed, .diagram-note, .control-note { font-size: .9375rem; }
+    .member-weight, .observed, .control-note { font-size: .9375rem; }
     .live-readout span, .history, .history-result small { font-size: .875rem; }
     .qubit-lab .button { width: 100%; min-height: 48px; padding: .7rem .75rem; font-size: 1rem; white-space: normal; }
     .control-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
@@ -365,9 +365,30 @@
   }
   @container (max-width: 520px) {
     .sources { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-    .source-caption { min-height: 0; }
     .amplitude-pair { max-width: 360px; margin-inline: auto; }
     .source-results { margin-top: .7rem; }
+  }
+  @media (min-width: 740px) and (max-width: 1180px) {
+    .bench-heading { margin-bottom: .75rem; }
+    .bench-heading h2 { max-width: none; font-size: 1rem; }
+    .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .source h3 { font-size: 1rem; }
+    .source-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .75rem 0; }
+    .source-results > .eyebrow { grid-column: 1 / -1; }
+    .outcome-line { margin: 0; }
+    .outcome-label { gap: .2rem; font-size: .875rem; }
+    .observed { font-size: .875rem; line-height: 1.3; overflow-wrap: anywhere; }
+    .amplitude-ensemble { gap: .5rem; }
+    .amplitude-plot { max-width: 88px; }
+    .amplitude-cell { gap: .1rem; }
+    .state-name { line-height: 1.25; }
+    .coefficient { min-height: 1.3em; line-height: 1.3; }
+    .member-weight { font-size: .875rem; line-height: 1.25; }
+    .live-readout { margin-top: .75rem; min-height: 2rem; font-size: .875rem; }
+    .controls { gap: .65rem; }
+    .phase-control { margin-top: 0; }
+    .qubit-lab .button { min-height: 44px; padding: .6rem .65rem; font-size: .9375rem; }
+    .quiet-actions { margin-top: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .probability-track span { transition: none; } }
 </style>

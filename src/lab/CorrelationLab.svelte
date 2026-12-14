@@ -179,25 +179,38 @@
 <div class="lab-grid correlation-lab">
   <div class="bench">
     <div class="bench-heading"><p class="eyebrow">{specimen ? t.common.collapsed : t.common.current}</p><h2>{t.pair.title}</h2></div>
-    <div class="state-illustration">
-      <svg viewBox="0 0 300 236" role="img" aria-label={t.pair.stateGraph}>
-        {#each edges as edge (`${edge.from}-${edge.to}`)}
-          <line class="coherence" class:negative={edge.negative} x1={positions[edge.from].x} y1={positions[edge.from].y} x2={positions[edge.to].x} y2={positions[edge.to].y}
-            stroke-width={2 + edge.magnitude * 6} opacity={Math.min(1, edge.magnitude * BIT_VALUES.length)} />
-          {#if edge.negative}
-            <text class="phase-sign" x={(positions[edge.from].x + positions[edge.to].x) / BIT_VALUES.length} y={(positions[edge.from].y + positions[edge.to].y) / BIT_VALUES.length - 7} text-anchor="middle">−</text>
-          {/if}
-        {/each}
-        {#each PAIR_LABELS as label, index}
-          <circle class="basis-ring" cx={positions[index].x} cy={positions[index].y} r="32" />
-          <circle class="population" cx={positions[index].x} cy={positions[index].y} r={Math.sqrt(populationsZ[index]) * 29} />
-          <text class="basis-ket" x={positions[index].x} y={positions[index].y + 5} text-anchor="middle">|{label}⟩</text>
-          <text class="population-label" x={positions[index].x} y={positions[index].y + 48} text-anchor="middle">{percent(populationsZ[index])}</text>
-        {/each}
-      </svg>
-      <p class="diagram-note">{t.pair.graphLegend}</p>
+    <div class="state-comparison">
+      <div class="state-illustration">
+        <svg viewBox="0 0 300 236" role="img" aria-label={t.pair.stateGraph}>
+          {#each edges as edge (`${edge.from}-${edge.to}`)}
+            <line class="coherence" class:negative={edge.negative} x1={positions[edge.from].x} y1={positions[edge.from].y} x2={positions[edge.to].x} y2={positions[edge.to].y}
+              stroke-width={2 + edge.magnitude * 6} opacity={Math.min(1, edge.magnitude * BIT_VALUES.length)} />
+            {#if edge.negative}
+              <text class="phase-sign" x={(positions[edge.from].x + positions[edge.to].x) / BIT_VALUES.length} y={(positions[edge.from].y + positions[edge.to].y) / BIT_VALUES.length - 7} text-anchor="middle">−</text>
+            {/if}
+          {/each}
+          {#each PAIR_LABELS as label, index}
+            <circle class="basis-ring" cx={positions[index].x} cy={positions[index].y} r="32" />
+            <circle class="population" cx={positions[index].x} cy={positions[index].y} r={Math.sqrt(populationsZ[index]) * 29} />
+            <text class="basis-ket" x={positions[index].x} y={positions[index].y + 5} text-anchor="middle">|{label}⟩</text>
+            <text class="population-label" x={positions[index].x} y={positions[index].y + 48} text-anchor="middle">{percent(populationsZ[index])}</text>
+          {/each}
+        </svg>
+      </div>
+      <div class="joint-results">
+        <div class="joint-heading"><h3>{t.pair.joint}</h3><span>{t.common.theory}</span></div>
+        <div class="joint-grid" aria-label={t.common.chartLabel}>
+          {#each PAIR_LABELS as label, index}
+            <div class="joint-outcome">
+              <div class="joint-label"><strong>{label}</strong><span>{eigenLabels(label)}</span><b>{percent(probabilities[index])}</b></div>
+              <div class="probability-track" role="meter" aria-label={fill(t.common.probability, { outcome: label, value: percent(probabilities[index]) })} aria-valuenow={probabilities[index]} aria-valuemin={BIT_VALUES[0]} aria-valuemax={BIT_VALUES[1]}><span style:width={`${probabilities[index] * 100}%`}></span></div>
+              <span class="observed">{fill(t.common.observed, { count: numberFormat.format(counts[index]) })}</span>
+            </div>
+          {/each}
+        </div>
+      </div>
     </div>
-
+    <p class="diagram-note">{t.pair.graphLegend}</p>
     <div class="detectors">
       {#each BIT_VALUES as detector}
         <fieldset>
@@ -212,16 +225,6 @@
       {/each}
     </div>
 
-    <div class="joint-heading"><h3>{t.pair.joint}</h3><span>{t.common.theory}</span></div>
-    <div class="joint-grid" aria-label={t.common.chartLabel}>
-      {#each PAIR_LABELS as label, index}
-        <div class="joint-outcome">
-          <div class="joint-label"><strong>{label}</strong><span>{eigenLabels(label)}</span><b>{percent(probabilities[index])}</b></div>
-          <div class="probability-track" role="meter" aria-label={fill(t.common.probability, { outcome: label, value: percent(probabilities[index]) })} aria-valuenow={probabilities[index]} aria-valuemin={BIT_VALUES[0]} aria-valuemax={BIT_VALUES[1]}><span style:width={`${probabilities[index] * 100}%`}></span></div>
-          <span class="observed">{fill(t.common.observed, { count: numberFormat.format(counts[index]) })}</span>
-        </div>
-      {/each}
-    </div>
     <div class="readout joint-readout">
       <span>{fill(t.pair.agree, { value: percent(agreement) })}</span>
       <span>{fill(t.pair.marginal, { detector: "A", value: percent(marginalA[BIT_VALUES[0]]), zero: String(BIT_VALUES[0]) })}</span>
@@ -229,11 +232,6 @@
     </div>
     {#if basisA === "X" || basisB === "X"}<p class="diagram-note">{fill(t.common.xReadout, { zero: String(BIT_VALUES[0]), one: String(BIT_VALUES[1]) })}</p>{/if}
     <p class="series-status" aria-live="polite" aria-atomic="true">{sampleSize ? fill(t.common.sampleSize, { count: numberFormat.format(sampleSize) }) : t.common.emptySample}{notice ? ` · ${notice}` : ""}</p>
-    {#if history.length}
-      <div class="history" aria-label={t.common.lastReadings}><span>{t.common.lastReadings}</span><div class="history-strip">
-        {#each history as result}<span class="history-result"><small>{result.scope} · {result.basis}</small><strong>{result.outcome}</strong></span>{/each}
-      </div></div>
-    {/if}
   </div>
 
   <aside class="lab-side">
@@ -244,17 +242,17 @@
       </div>
       <p class="source-name">{sourceName}</p>
     </section>
+    <section class="controls" aria-label={t.pair.both}>
+      <button type="button" class="button primary" onclick={sample}>{fill(t.common.sampleButton, { count: String(QUBIT_LAB.batchSize) })}</button>
+      <div class="control-row"><button type="button" class="button secondary" onclick={measurePair}>{t.pair.registerButton}</button><button type="button" class="button secondary" onclick={fresh}>{t.common.fresh}</button></div>
+      <div class="control-row"><button type="button" class="button secondary" onclick={() => { clearCounts(); notice = ""; narration = "cleared"; }}>{t.common.clear}</button><button type="button" class="button secondary" onclick={reset}>{t.common.reset}</button></div>
+    </section>
     <section class="controls" aria-label={t.pair.operation}>
       <p class="control-label">{t.pair.operation}</p>
       <button type="button" class="button secondary" onclick={() => selectPreparation("zero")}>{fill(t.pair.prepareZero, { state: notation.pairZero })}</button>
       <div class="control-row gate-buttons"><button type="button" class="button secondary" onclick={() => applyGate("ha")}>{t.pair.hadamardA}</button><button type="button" class="button secondary" onclick={() => applyGate("hb")}>{t.pair.hadamardB}</button></div>
       <div class="control-row gate-buttons"><button type="button" class="button secondary" onclick={() => applyGate("cnot")}>{t.pair.cnot}</button><button type="button" class="button secondary" onclick={() => applyGate("za")}>{t.pair.phaseA}</button></div>
       {#if trail.length}<p class="operation-trail">{trail.join(" → ")}</p>{/if}
-    </section>
-    <section class="controls" aria-label={t.pair.both}>
-      <button type="button" class="button primary" onclick={sample}>{fill(t.common.sampleButton, { count: String(QUBIT_LAB.batchSize) })}</button>
-      <div class="control-row"><button type="button" class="button secondary" onclick={measurePair}>{t.pair.registerButton}</button><button type="button" class="button secondary" onclick={fresh}>{t.common.fresh}</button></div>
-      <div class="control-row"><button type="button" class="button secondary" onclick={() => { clearCounts(); notice = ""; narration = "cleared"; }}>{t.common.clear}</button><button type="button" class="button secondary" onclick={reset}>{t.common.reset}</button></div>
     </section>
     <div class="insight" aria-live="polite"><p class="eyebrow">{t.common.narrator}</p><p>{narrator}</p></div>
     <div class="optional-experiment"><p class="eyebrow">{t.common.try}</p><p>{t.pair.experiment}</p><button class="button secondary" type="button" onclick={compareInX}>{t.pair.experimentAction}</button><p class="control-note">{t.pair.buildExperiment}</p></div>
@@ -267,12 +265,18 @@
     </details>
   </aside>
 </div>
+{#if history.length}
+  <div class="history" aria-label={t.common.lastReadings}><span>{t.common.lastReadings}</span><div class="history-strip">
+    {#each history as result}<span class="history-result"><small>{result.scope} · {result.basis}</small><strong>{result.outcome}</strong></span>{/each}
+  </div></div>
+{/if}
 
 <style>
   .bench-heading { margin-bottom: .8rem; }
   h2 { max-width: 24ch; margin: .35rem 0 0; }
   h3 { margin: 0; font-size: 1.1rem; }
   .state-illustration { display: grid; justify-items: center; gap: .6rem; }
+  .joint-results { min-width: 0; }
   .state-illustration svg { width: min(100%, 380px); overflow: visible; }
   .basis-ring { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; }
   .population { fill: var(--teal); opacity: .24; }
@@ -331,6 +335,35 @@
     .joint-label b { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
     .joint-readout span + span, .history, .history-result small { font-size: .875rem; }
     .science summary { min-height: 48px; padding-block: .65rem; font-size: .9375rem; }
+  }
+  @media (min-width: 740px) and (max-width: 1180px) {
+    .bench-heading { margin-bottom: .75rem; }
+    .bench-heading h2 { max-width: none; font-size: 1rem; }
+    .state-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: center; }
+    .state-illustration svg { width: min(100%, 220px); }
+    .basis-ket { font-size: 26px; }
+    .population-label, .phase-sign { font-size: 24px; }
+    .joint-heading { gap: .25rem; }
+    .joint-heading h3 { font-size: .9375rem; }
+    .joint-heading > span { font-size: .875rem; }
+    .joint-grid { gap: .75rem .625rem; margin-top: .5rem; }
+    .joint-label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1rem .25rem; }
+    .joint-label strong { font-size: 1.125rem; }
+    .joint-label span { font-size: .875rem; text-align: end; }
+    .joint-label b { grid-column: 1 / -1; margin: 0; font-size: .9375rem; }
+    .joint-outcome { gap: .3rem; }
+    .observed { font-size: .875rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .diagram-note { margin: .65rem 0 .75rem; font-size: .875rem; line-height: 1.35; }
+    .detectors { margin: .75rem 0; gap: .75rem; }
+    legend { margin-bottom: .35rem; }
+    .correlation-lab .button { min-height: 44px; padding: .6rem .65rem; font-size: .9375rem; }
+    .basis-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+    .basis-buttons .button { padding-inline: .3rem; font-size: .875rem; }
+    .joint-readout { margin-top: .75rem; gap: .15rem; font-size: .875rem; }
+    .joint-readout span + span { font-size: .875rem; }
+    .series-status { margin-top: .5rem; font-size: .875rem; line-height: 1.35; }
+    .controls { gap: .65rem; }
+    .source-name, .operation-trail { margin-top: .25rem; }
   }
   @media (prefers-reduced-motion: reduce) { .probability-track > span { transition: none; } }
 </style>
