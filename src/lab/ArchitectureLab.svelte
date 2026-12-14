@@ -165,6 +165,37 @@
   }
 </script>
 
+{#snippet registerControls()}
+  <div class="controls register-controls" data-parameters>
+    <label class="control-label range-label">
+      <span>{fill(t.registerCount, { n: String(registerQubits) })}</span>
+      <input type="range" min={REGISTER.minQubits} max={REGISTER.maxQubits} step={1} value={registerQubits} oninput={(event) => chooseRegisterWidth(Number(event.currentTarget.value))} />
+    </label>
+    <div class="control-row" role="group" aria-label={t.preparationLabel}>
+      {#each REGISTER.preparations as value}
+        <button class="button secondary" aria-pressed={preparation === value} onclick={() => choosePreparation(value)}>{t.preparations[value]}</button>
+      {/each}
+    </div>
+  </div>
+{/snippet}
+
+{#snippet registerMeasurement()}
+  <div class="register-measurement">
+    <button class="button primary" onclick={measureRegister}>{t.measureRegister}</button>
+    <output class="register-result" aria-live="polite" aria-label={t.measurementLabel}>
+      <strong>{measured ? fill(t.measuredWord, { word: measured.word }) : t.noMeasurement}</strong>
+      {#if measured}<span>{fill(t.measurementProbability, { p: probabilityFormat.format(measured.probability) })}</span>{/if}
+    </output>
+    <p>{fill(t.measurementRule, { n: String(registerQubits) })}</p>
+    {#if registerHistory.length}
+      <div class="measurement-history" role="group" aria-label={t.measurementHistory}>
+        <span>{t.measurementHistory}</span>
+        {#each registerHistory as word}<code>{word}</code>{/each}
+      </div>
+    {/if}
+  </div>
+{/snippet}
+
 <div class="lab-grid architecture-lab">
   <div class="bench">
     <div class="controls architecture-controls">
@@ -184,21 +215,11 @@
     </div>
 
     {#if mode === "register"}
-      <div class="bench-heading">
+      <div class="bench-heading register-heading">
         <h3>{t.registerHeading}</h3>
         <p>{t.registerLead}</p>
       </div>
-      <div class="controls register-controls" data-parameters>
-        <label class="control-label range-label">
-          <span>{fill(t.registerCount, { n: String(registerQubits) })}</span>
-          <input type="range" min={REGISTER.minQubits} max={REGISTER.maxQubits} step={1} value={registerQubits} oninput={(event) => chooseRegisterWidth(Number(event.currentTarget.value))} />
-        </label>
-        <div class="control-row" role="group" aria-label={t.preparationLabel}>
-          {#each REGISTER.preparations as value}
-            <button class="button secondary" aria-pressed={preparation === value} onclick={() => choosePreparation(value)}>{t.preparations[value]}</button>
-          {/each}
-        </div>
-      </div>
+      <div class="inline-register-controls">{@render registerControls()}</div>
       <ol class="register-rack" aria-label={t.carriersLabel}>
         {#each Array.from({ length: registerQubits }, (_, q) => q) as q}
           <li aria-label={measured ? fill(t.carrierOutcome, { n: String(q + 1), bit: measured.word[q] }) : fill(t.carrier, { n: String(q + 1) })}>
@@ -208,6 +229,7 @@
               <circle class="carrier-dot" cx="28" cy="4" r="3" />
               <text x="28" y="29" dominant-baseline="middle" text-anchor="middle">{fill(t.carrier, { n: String(q + 1) })}</text>
             </svg>
+            <span class="carrier-label" aria-hidden="true">{fill(t.carrier, { n: String(q + 1) })}</span>
             {#if measured}<strong class="carrier-bit">{measured.word[q]}</strong>{/if}
           </li>
         {/each}
@@ -244,6 +266,7 @@
       </div>
       {#if denseBasis}
         <div class="mobile-basis">
+          <div class="basis-navigation">
           <svg class="mobile-overview" viewBox="0 0 {basisColumns * 10} {(register.dimension / basisColumns) * 10}" role="img" aria-label={fill(t.basisOverviewLabel, { dimension: String(register.dimension), word: inspected.word })}>
             {#each register.components as component}
               <rect
@@ -266,6 +289,8 @@
             </label>
             <button class="button secondary group-step" aria-label={t.basisNextGroup} onclick={() => chooseBasisGroup(mobileGroup + 1)}><span aria-hidden="true">→</span></button>
           </div>
+          </div>
+          <div class="basis-picker">
           <div class="mobile-picker-heading">
             <strong>{t.basisSuffixLabel}</strong>
             <span>{fill(t.basisGroupCounter, { current: String(mobileGroup + 1), total: String(mobilePrefixes.length) })}</span>
@@ -283,6 +308,7 @@
               ><code aria-hidden="true">{component.word.slice(-mobilePageBits)}</code><span aria-hidden="true">{amplitudeText(component.index)}</span></button>
             {/each}
           </div>
+          </div>
         </div>
       {/if}
       <div class="basis-inspector">
@@ -295,25 +321,19 @@
         <span><i class="amplitude-key" aria-hidden="true"></i>{t.nonzeroLegend}</span>
         <span><i class="measurement-key" aria-hidden="true"></i>{t.measuredLegend}</span>
       </div>
-      <div class="register-measurement">
-        <button class="button primary" onclick={measureRegister}>{t.measureRegister}</button>
-        <output class="register-result" aria-live="polite" aria-label={t.measurementLabel}>
-          <strong>{measured ? fill(t.measuredWord, { word: measured.word }) : t.noMeasurement}</strong>
-          {#if measured}<span>{fill(t.measurementProbability, { p: probabilityFormat.format(measured.probability) })}</span>{/if}
-        </output>
-        <p>{fill(t.measurementRule, { n: String(registerQubits) })}</p>
-        {#if registerHistory.length}
-          <div class="measurement-history" role="group" aria-label={t.measurementHistory}>
-            <span>{t.measurementHistory}</span>
-            {#each registerHistory as word}<code>{word}</code>{/each}
-          </div>
-        {/if}
-      </div>
-      <p class="unit-note">{t.basisHint}</p>
+      <div class="inline-register-measurement">{@render registerMeasurement()}</div>
+      <p class="unit-note register-hint">{t.basisHint}</p>
     {:else if mode === "shots"}
       <div class="bench-heading">
         <h3>{t.shotHeading}</h3>
         <p>{t.shotLead}</p>
+      </div>
+      <div class="controls shot-controls" data-parameters>
+        <label class="control-label range-label">
+          <span>{fill(t.shotCount, { n: String(shots) })}</span>
+          <input type="range" min={DEMO.minShots} max={DEMO.maxShots} step={DEMO.shotStep} value={shots} oninput={(event) => { shots = Number(event.currentTarget.value); replay(); }} />
+        </label>
+        <button class="button primary" onclick={replay}>{t.repeat}</button>
       </div>
       <div class="queue-header">
         <span class="eyebrow">{fill(t.qubitsEach, { n: String(DEMO.qubitsPerQpu) })}</span>
@@ -339,13 +359,6 @@
             <div class="processor-footer"><span>{fill(t.completed, { done: String(doneOn(load)), total: String(load) })}</span></div>
           </div>
         {/each}
-      </div>
-      <div class="controls shot-controls" data-parameters>
-        <label class="control-label range-label">
-          <span>{fill(t.shotCount, { n: String(shots) })}</span>
-          <input type="range" min={DEMO.minShots} max={DEMO.maxShots} step={DEMO.shotStep} value={shots} oninput={(event) => { shots = Number(event.currentTarget.value); replay(); }} />
-        </label>
-        <button class="button primary" onclick={replay}>{t.repeat}</button>
       </div>
       <p class="unit-note">{fill(t.oneShot, { n: String(DEMO.oneShotUnits) })} · {t.units}</p>
     {:else}
@@ -429,6 +442,10 @@
 
   <aside class="lab-side">
     {#if mode === "register"}
+      <div class="tablet-register-panel">
+        {@render registerControls()}
+        {@render registerMeasurement()}
+      </div>
       <div class="metric-pair register-metrics">
         <div class="readout small-readout"><span>{t.registerWidth}</span><strong>{registerQubits}</strong></div>
         <div class="readout small-readout"><span>{t.dimensionLabel}</span><strong>{fill(t.dimensionFormula, { sup: "⁰¹²³⁴⁵⁶⁷⁸"[registerQubits], n: String(register.dimension) })}</strong></div>
@@ -479,6 +496,10 @@
     <details class="science">
       <summary>{t.scienceTitle}</summary>
       {#if mode === "register"}
+        <p class="tablet-context">{t.registerLead}</p>
+        <p class="tablet-context">{preparationNote}</p>
+        <p class="tablet-context">{t.basisHint}</p>
+        {#if denseBasis}<p class="tablet-context">{t.basisOverviewHelp}</p>{/if}
         <p class="register-science-formula">{t.registerFormula}</p>
         <p>{t.registerScience}</p>
         <p>{t.registerProductScience}</p>
@@ -507,6 +528,7 @@
 
 <style>
   .architecture-lab { min-width: 0; }
+  .bench { container: architecture-bench / inline-size; }
   .lab-side { grid-template-columns: minmax(0, 1fr); }
   .readout { display: grid; gap: .4rem; }
   .readout > span { color: var(--muted); font-size: .77rem; }
@@ -550,7 +572,7 @@
   .basis-inspector { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .3rem .85rem; padding: .75rem .25rem .45rem; font-variant-numeric: tabular-nums; }
   .basis-inspector strong { font-family: var(--font-mono, monospace); font-size: 1.1rem; }
   .basis-inspector > span { font-size: .75rem; color: var(--muted); }
-  .inspector-caption, .inspector-value small, .mobile-basis { display: none; }
+  .inspector-caption, .inspector-value small, .mobile-basis, .carrier-label, .tablet-context, .tablet-register-panel { display: none; }
   .basis-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .85rem; color: var(--muted); font-size: .65rem; }
   .basis-legend > span { display: inline-flex; align-items: center; gap: .3rem; }
   .amplitude-key, .measurement-key { display: inline-block; width: .55rem; height: .55rem; border-radius: 2px; background: var(--teal); }
@@ -646,7 +668,7 @@
   .width-note p { color: var(--muted); line-height: 1.55; }
   .science p, .science li { font-size: .78rem; line-height: 1.6; }
   .science p { margin: .8rem 0; }.science ul { padding-left: 1.1rem; }
-  @media (max-width: 800px), (pointer: coarse) and (max-width: 1050px) {
+  @media (max-width: 1180px), (any-pointer: coarse) {
     .resource-map dt, .resource-map dd, .side-note { font-size: .875rem; }
     .basis-grid.dense, .desktop-basis-help { display: none; }
     .mobile-basis { display: block; margin-top: .75rem; }
@@ -678,6 +700,54 @@
     .basis-legend { font-size: .75rem; }
     .register-result strong { font-size: 1.15rem; }
     .register-result > span, .register-measurement > p { font-size: .82rem; }
+  }
+  @media (min-width: 740px) and (max-width: 1180px), (min-width: 740px) and (any-pointer: coarse) {
+    .inline-register-controls, .inline-register-measurement { display: none; }
+    .tablet-register-panel { display: grid; gap: .75rem; min-width: 0; }
+    .tablet-register-panel .register-controls .range-label { grid-template-columns: minmax(0, 1fr); }
+    .tablet-register-panel .register-controls .button { font-size: .875rem; padding-inline: .65rem; }
+    .tablet-register-panel .register-measurement { margin: 0; padding-top: .75rem; }
+    .tablet-register-panel .register-measurement > .button { width: 100%; min-height: 48px; font-size: .875rem; }
+    .tablet-register-panel .register-result { width: 100%; }
+    .architecture-controls > .control-row:first-child { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+    .architecture-controls > .control-row:first-child .button { min-height: 52px; padding: .5rem .3rem; font-size: .875rem; }
+    .bench-heading { margin-top: .8rem; }
+    .register-heading p, .register-preparation > p, .register-hint { display: none; }
+    .tablet-context { display: block; }
+    .register-controls .range-label { grid-template-columns: minmax(0, 1fr) minmax(96px, .85fr); align-items: center; gap: .6rem; font-size: .875rem; }
+    .register-controls { gap: .45rem; }
+    .register-rack { gap: .35rem; margin-block: .6rem; }
+    .register-rack li { width: 36px; }
+    .register-rack svg { display: none; }
+    .carrier-label { display: grid; place-items: center; width: 36px; height: 36px; border: 1.5px solid var(--teal); border-radius: 50%; background: color-mix(in srgb, var(--teal) 8%, var(--panel)); font-size: .875rem; font-weight: 700; }
+    .carrier-bit { font-size: .875rem; }
+    .basis-heading { margin-top: .65rem; }
+    .mobile-basis { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: .5rem .75rem; margin-top: .6rem; }
+    .basis-navigation, .basis-picker { display: contents; }
+    .mobile-overview { grid-column: 1; grid-row: 1 / 3; width: 100%; }
+    .mobile-overview-help { display: none; }
+    .basis-group-controls { grid-column: 2; grid-row: 1; width: 100%; gap: .35rem; }
+    .mobile-picker-heading { grid-column: 2; grid-row: 2; width: 100%; margin: 0; font-size: .875rem; }
+    .mobile-picker-heading > span { font-size: .875rem; }
+    .mobile-state-picker { grid-column: 1 / -1; grid-row: 3; width: 100%; max-width: none; }
+    .basis-inspector { grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); align-items: center; gap: .2rem .5rem; max-width: none; margin-block: .6rem; padding: .6rem; }
+    .basis-inspector .inspector-caption { grid-column: 1; grid-row: 1; font-size: .875rem; }
+    .basis-inspector > strong { grid-column: 1; grid-row: 2; font-size: 1.05rem; }
+    .basis-inspector .inspector-value { grid-row: 1 / 3; }
+    .basis-inspector .inspector-value:nth-last-child(2) { grid-column: 2; }
+    .basis-inspector .inspector-value:last-child { grid-column: 3; }
+    .inspector-value small, .basis-legend, .register-measurement > p { font-size: .875rem; }
+    .register-measurement { margin-top: .6rem; padding-top: .6rem; }
+    .shot-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; }
+    @container architecture-bench (min-width: 500px) {
+      .mobile-basis { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1rem; align-items: start; }
+      .basis-navigation, .basis-picker { display: block; min-width: 0; }
+      .basis-navigation { grid-column: 1; }
+      .basis-picker { grid-column: 2; }
+      .mobile-overview { width: min(100%, 14rem); }
+      .basis-group-controls { margin-top: .65rem; }
+      .mobile-picker-heading { margin-bottom: .5rem; }
+    }
   }
   @media (max-width: 420px) {
     .architecture-controls .button, .topology-controls .button, .link-controls .button { padding-inline: .65rem; font-size: .76rem; }

@@ -136,7 +136,7 @@
   }
 </script>
 
-<div class="species-lab">
+<div class="species-lab" data-mode={mode}>
   <nav class="mode-tabs" aria-label={t.arena.modesLabel}>
     {#each modes as next, i}
       <button class:chosen={mode === next} aria-pressed={mode === next} onclick={() => changeMode(next)}><span>0{i + 1}</span>{t.arena.modes[next]}<span class="mode-symbol" aria-hidden="true">{#if next === "recoil"}<ArrowIcon />{:else}{next === "ramsey" ? "φ" : "∿"}{/if}</span></button>
@@ -181,17 +181,18 @@
             <label class="control-label"><span>{t.arena.temperature}<output>{fmt(temperatureMicroK)} {t.common.microkelvin}</output></span><input type="range" aria-label={t.arena.temperature} min={ATOM_SETTINGS.recoil.temperatureMinMicroK} max={ATOM_SETTINGS.recoil.temperatureMaxMicroK} step=".1" bind:value={temperatureMicroK} /></label>
             <div class="mobile-runbar"><button class="button primary" onclick={sendPhotons}>{t.arena.photon} <ArrowIcon /></button><button class="button secondary" onclick={() => { absorbed = false; }}>{t.arena.undoPhoton}</button></div>
           </div>
+          <div class="tablet-metric-legend"><span>Δv · {t.arena.recoilDelta}</span><span>σv · {t.arena.thermal}</span></div>
           {#each recoilAtoms as atom}
             {@const kick = recoilVelocity(atom)!}
             <section class="mobile-chart-row" class:selected={selected === atom.id} style:--species={colors[atom.id]} aria-label={t.species[atom.id].name}>
               <button class="mobile-element-choice" aria-pressed={selected === atom.id} aria-label={t.arena.selectSpecies(t.species[atom.id].name)} onclick={() => { selected = atom.id; }}>
-                <span class="mobile-element-symbol"><sup>{atom.isotope}</sup>{atom.symbol}</span><span>{t.species[atom.id].name}</span><span class="mobile-wavelength">{fmt(atom.d2WavelengthNm!.value)} {t.common.nanometers}</span>
+                <span class="mobile-element-symbol"><sup>{atom.isotope}</sup>{atom.symbol}</span><span class="mobile-element-name">{t.species[atom.id].name}</span><span class="mobile-wavelength">{fmt(atom.d2WavelengthNm!.value)} {t.common.nanometers}</span>
               </button>
               <dl class="mobile-metrics">
-                <div><dt>{t.arena.recoilDelta} Δv</dt><dd>+{detailed.format(kick * 1000)} <small>{t.common.mmPerSecond}</small></dd></div>
-                <div><dt>{t.arena.thermal} σv</dt><dd>{fmt(thermalVelocitySigma(atom, temperatureMicroK * 1e-6) * 1000)} <small>{t.common.mmPerSecond}</small></dd></div>
+                <div><dt>{t.arena.recoilDelta} Δv</dt><dd><span class="tablet-metric-label">Δv</span>+{detailed.format(kick * 1000)} <small>{t.common.mmPerSecond}</small></dd></div>
+                <div><dt>{t.arena.thermal} σv</dt><dd><span class="tablet-metric-label">σv</span>{fmt(thermalVelocitySigma(atom, temperatureMicroK * 1e-6) * 1000)} <small>{t.common.mmPerSecond}</small></dd></div>
               </dl>
-              <svg class="mobile-plot" viewBox="0 0 280 88" role="img" aria-label={`${t.species[atom.id].name}: ${t.arena.svgLabels.recoil}`}>
+              <svg class="mobile-plot" viewBox="0 0 280 88" preserveAspectRatio="none" role="img" aria-label={`${t.species[atom.id].name}: ${t.arena.svgLabels.recoil}`}>
                 <line class="axis-line" x1="12" x2="268" y1="74" y2="74" />
                 <line class="zero-line" x1="140" x2="140" y1="8" y2="82" />
                 <path class="before-curve" d={gaussianPath(atom, false, 74, mobileDistributionPlot)} />
@@ -236,12 +237,13 @@
             <label class="control-label"><span>{t.arena.analysis}<output>{fmt(phaseDeg)}{t.common.degrees}</output></span><input type="range" aria-label={t.arena.analysis} min="-180" max="180" step="1" bind:value={phaseDeg} oninput={clearSamples} /></label>
             <button class="button primary" onclick={sample}>{t.arena.sample(fmt(ATOM_SETTINGS.ramsey.shots))}</button>
           </div>
+          <div class="tablet-metric-legend"><span>C · {t.arena.contrast}</span><span>P₀ · {t.common.probabilityZero}</span></div>
           {#each results as { atom, result }}
             {@const currentX = mobileFringePlot.left + (phaseDeg + 180) / 360 * mobileFringePlot.width}
             <section class="mobile-chart-row" class:selected={selected === atom.id} style:--species={colors[atom.id]} aria-label={t.species[atom.id].name}>
-              <button class="mobile-element-choice" aria-pressed={selected === atom.id} aria-label={t.arena.selectSpecies(t.species[atom.id].name)} onclick={() => { selected = atom.id; }}><span class="mobile-element-symbol"><sup>{atom.isotope}</sup>{atom.symbol}</span><span>{t.species[atom.id].name}</span></button>
-              <dl class="mobile-metrics"><div><dt>{t.arena.contrast}</dt><dd>{pct(result.contrast)}</dd></div><div><dt>{t.common.probabilityZero} P₀</dt><dd>{pct(result.probabilityZero)}</dd></div></dl>
-              <svg class="mobile-plot" viewBox="0 0 280 80" role="img" aria-label={`${t.species[atom.id].name}: ${t.arena.svgLabels.ramsey}`}>
+              <button class="mobile-element-choice" aria-pressed={selected === atom.id} aria-label={t.arena.selectSpecies(t.species[atom.id].name)} onclick={() => { selected = atom.id; }}><span class="mobile-element-symbol"><sup>{atom.isotope}</sup>{atom.symbol}</span><span class="mobile-element-name">{t.species[atom.id].name}</span></button>
+              <dl class="mobile-metrics"><div><dt>{t.arena.contrast}</dt><dd><span class="tablet-metric-label">C</span>{pct(result.contrast)}</dd></div><div><dt>{t.common.probabilityZero} P₀</dt><dd><span class="tablet-metric-label">P₀</span>{pct(result.probabilityZero)}</dd></div></dl>
+              <svg class="mobile-plot" viewBox="0 0 280 80" preserveAspectRatio="none" role="img" aria-label={`${t.species[atom.id].name}: ${t.arena.svgLabels.ramsey}`}>
                 <line class="axis-line" x1="12" x2="268" y1="40" y2="40" />
                 <line class="chart-bound" x1="12" x2="268" y1="12" y2="12" />
                 <line class="chart-bound" x1="12" x2="268" y1="68" y2="68" />
@@ -295,13 +297,14 @@
             <label class="control-label"><span>{t.arena.trapTime}<output>{fmt(trapTimeUs)} {t.common.microseconds}</output></span><input type="range" aria-label={t.arena.trapTime} min="0" max={ATOM_SETTINGS.trap.timeMaxUs} step=".05" bind:value={trapTimeUs} oninput={moveTime} /></label>
             <button class="button primary" onclick={animateMotion}>{animating ? t.arena.trapPause : t.arena.trapAnimate}<span aria-hidden="true"> {animating ? "Ⅱ" : "▷"}</span></button>
           </div>
+          <div class="tablet-metric-legend"><span>f · {t.arena.trapFrequency}</span><span>x · {t.arena.displacement}</span></div>
           {#each trapPositions as point}
             {@const normalizedX = point.xM / ATOM_SETTINGS.trap.initialDisplacementM}
             {@const currentX = mobileMotionPlot.left + trapTimeUs / ATOM_SETTINGS.trap.timeMaxUs * mobileMotionPlot.width}
             <section class="mobile-chart-row" class:selected={selected === point.atom.id} style:--species={colors[point.atom.id]} aria-label={t.species[point.atom.id].name}>
-              <button class="mobile-element-choice" aria-pressed={selected === point.atom.id} aria-label={t.arena.selectSpecies(t.species[point.atom.id].name)} onclick={() => { selected = point.atom.id; }}><span class="mobile-element-symbol"><sup>{point.atom.isotope}</sup>{point.atom.symbol}</span><span>{t.species[point.atom.id].name}</span></button>
-              <dl class="mobile-metrics"><div><dt>{t.arena.trapFrequency}</dt><dd>{fmt(point.frequencyHz / 1000)} <small>{t.common.khz}</small></dd></div><div><dt>{t.arena.displacement}</dt><dd>{fmt(point.xM * 1e9)} <small>{t.common.nanometers}</small></dd></div></dl>
-              <svg class="mobile-plot" viewBox="0 0 280 88" role="img" aria-label={`${t.species[point.atom.id].name}: ${t.arena.svgLabels.trap}`}>
+              <button class="mobile-element-choice" aria-pressed={selected === point.atom.id} aria-label={t.arena.selectSpecies(t.species[point.atom.id].name)} onclick={() => { selected = point.atom.id; }}><span class="mobile-element-symbol"><sup>{point.atom.isotope}</sup>{point.atom.symbol}</span><span class="mobile-element-name">{t.species[point.atom.id].name}</span></button>
+              <dl class="mobile-metrics"><div><dt>{t.arena.trapFrequency}</dt><dd><span class="tablet-metric-label">f</span>{fmt(point.frequencyHz / 1000)} <small>{t.common.khz}</small></dd></div><div><dt>{t.arena.displacement}</dt><dd><span class="tablet-metric-label">x</span>{fmt(point.xM * 1e9)} <small>{t.common.nanometers}</small></dd></div></dl>
+              <svg class="mobile-plot" viewBox="0 0 280 88" preserveAspectRatio="none" role="img" aria-label={`${t.species[point.atom.id].name}: ${t.arena.svgLabels.trap}`}>
                 <path class="well" d="M13 18Q50 122 87 18" />
                 <line class="axis-line" x1="12" x2="88" y1="44" y2="44" />
                 <line class="zero-line" x1="50" x2="50" y1="8" y2="78" />
@@ -382,6 +385,7 @@
 </div>
 
 <style>
+  .tablet-metric-legend,.tablet-metric-label { display:none; }
   .mobile-charts { display:none; }
   .mobile-chart-controls { display:grid; gap:14px; padding:16px 0 20px; }
   .mobile-chart-controls > .button { width:100%; min-height:48px; font-size:.86rem; white-space:normal; }
@@ -443,6 +447,34 @@
   .element-detail { padding-top:20px; border-top:1px solid var(--line); }.element-picker { display:flex; gap:6px; margin:18px 0; }.element-picker button { background:var(--panel); color:var(--species); border:1px solid var(--line); padding:10px 5px; min-height:50px; border-radius:6px; flex:1; font:inherit; font-size:1.2rem; cursor:pointer; }.element-picker sup { font-size:.6rem; }.element-picker button.selected { border-color:var(--species); box-shadow:inset 0 -2px var(--species); }
   .element-story { border-left:2px solid var(--species); padding-left:16px; }.element-title { display:flex; justify-content:space-between; align-items:center; gap:12px; }.element-title strong { font-size:1.1rem; color:var(--species); font-weight:500; }.element-story h3 { margin:8px 0 14px; font-size:.84rem; font-weight:500; }.element-story p { font-size:.78rem; color:var(--muted); margin-top:10px; line-height:1.75; }.encoding { border-top:1px solid var(--line); padding-top:12px; margin-top:18px; }.encoding > span { color:var(--muted); font-size:.65rem; }.encoding p { color:var(--ink); font-size:.74rem; margin-top:5px; }.sensitivity { display:grid; gap:5px; margin-top:15px; }.sensitivity > span { font-size:.65rem; color:var(--muted); }.sensitivity strong { font-size:1.2rem; font-weight:500; }.sensitivity small { color:var(--muted); font-size:.7rem; font-weight:400; }.element-sources { display:grid; gap:8px; margin-top:16px; }.element-sources a { font-size:.62rem; color:var(--muted); text-decoration-color:var(--line); text-underline-offset:3px; }.final-note { margin-top:18px; }
   @media (max-width:1050px) { .mode-tabs button { font-size:.78rem; gap:9px; padding:13px; }.ramsey-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }.sample-result { min-height:0; }.ramsey-metrics strong { font-size:1.35rem; } }
+  @media (min-width:740px) and (max-width:1180px) {
+    .mode-tabs { gap:8px; margin-bottom:14px; }.mode-tabs button { min-height:48px; padding:10px 12px; font-size:.875rem; gap:9px; }.mode-tabs .mode-symbol { font-size:1.2rem; }
+    .bench-heading { margin-bottom:10px; }.bench-heading .eyebrow { font-size:.68rem; }.model-tag { font-size:.7rem; }
+    .bench h2 { font-size:1.08rem; margin-bottom:6px; }.intro { font-size:.875rem; line-height:1.5; margin-top:6px; }.sequence { font-size:.8rem; line-height:1.5; margin:6px 0; }
+    .experiment,.ramsey-metrics { display:none; }.mobile-charts { display:block; }.mobile-chart-controls { display:none; }
+    .tablet-metric-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin:12px 0 8px; font-size:.78rem; line-height:1.45; color:var(--muted); }
+    .mobile-chart-row { display:grid; grid-template-columns:min(44%,165px) minmax(0,1fr); column-gap:12px; row-gap:0; padding:4px 0 8px; }
+    .mobile-element-choice { grid-column:1; grid-row:1; min-height:44px; padding:4px 0; font-size:.875rem; gap:7px; }
+    .mobile-element-symbol { font-size:1.15rem; }.mobile-element-symbol sup { font-size:.7rem; }
+    .mobile-element-choice .mobile-wavelength { margin-left:0; font-size:.75rem; flex-basis:100%; }
+    .mobile-metrics { grid-column:1; grid-row:2; display:flex; flex-wrap:wrap; gap:2px 10px; margin:0; }
+    .mobile-metrics > div { min-width:0; }.mobile-metrics dt { position:absolute; width:1px; height:1px; min-height:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .mobile-metrics dd { margin:0; font-size:.9rem; line-height:1.45; gap:4px; }.mobile-metrics dd small { font-size:.75rem; }
+    .tablet-metric-label { display:inline; color:var(--muted); font-size:.75rem; font-weight:400; }
+    .mobile-plot { grid-column:2; grid-row:1 / 3; align-self:center; width:100%; height:72px; margin:0; }
+    .mobile-axis-ticks { grid-column:2; grid-row:3; font-size:.75rem; margin-top:4px; }.mobile-axis-caption { grid-column:2; grid-row:4; margin-top:3px; font-size:.75rem; }
+    .mobile-motion-axes { grid-column:2; grid-row:3; margin-top:4px; font-size:.75rem; }
+    .mobile-chart-row:not(:last-child) .mobile-axis-ticks,.mobile-chart-row:not(:last-child) .mobile-axis-caption,.mobile-chart-row:not(:last-child) .mobile-motion-axes { display:none; }
+    .mobile-sample-result { grid-column:1 / -1; margin:4px 0 0; padding:0; border:0; font-size:.78rem; text-align:right; line-height:1.4; }
+    .chart-legend { gap:10px; font-size:.78rem; padding:10px 0; }.chart-legend span:last-child { display:none; }
+    .experiment-actions { gap:8px; padding:8px 0 0; }.experiment-actions button,.sample-button,.trap-action-row button { min-height:44px; font-size:.875rem; }
+    .trap-action-row { margin:10px 0; gap:10px; }.time-display { font-size:1.35rem; }
+    .scope-note { font-size:.82rem; padding:10px 12px; margin:12px 0; }.insight { margin-top:12px; }.insight p { font-size:.84rem; line-height:1.5; }
+    .microcopy { font-size:.8rem !important; }.science { margin-top:14px; padding-top:10px; }
+    .presets { gap:6px; }.presets button { min-height:44px; font-size:.82rem; }.presets button span { font-size:.75rem; }
+    .control-label > span { flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:.84rem; }.control-label output { margin-left:auto; }
+    input[type="range"] { min-height:44px; }.element-story p { font-size:.84rem; }.element-sources a { font-size:.75rem; }
+  }
   @media (max-width:540px) {
     .mode-tabs { grid-template-columns:minmax(0,1fr); gap:8px; margin-bottom:18px; }
     .mode-tabs button { flex-wrap:nowrap; min-height:48px; gap:12px; padding:11px 14px; font-size:.92rem; line-height:1.4; }

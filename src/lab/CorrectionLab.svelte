@@ -148,18 +148,18 @@
       </div>
       <p class="mobile-code-label mobile-helper-label">{t.helperLabel}</p>
     </div>
-    <div class="control-row phase-controls" role="group" aria-label={t.phaseLabel}>
-      <span class="control-label">{t.phaseLabel}</span>
-      {#each DEMO.data as q}
-        <button class="button secondary phase-toggle" aria-pressed={(errors.z & (1 << q)) !== 0} aria-label={fill(t.zButton, { qubit: t.data[q] })} onclick={() => fault("z", q)}>{t.zFault} · {t.data[q]}</button>
-      {/each}
-    </div>
     <div class="control-row action-controls">
       <button class="button secondary" onclick={inspect}>{t.measure}</button>
       <button class="button primary" onclick={repair}>{t.correct}</button>
       <button class="button secondary" onclick={() => prepare()}>{t.reset}</button>
     </div>
     <p class="action-status" role="status">{message}</p>
+    <div class="control-row phase-controls" role="group" aria-label={t.phaseLabel}>
+      <span class="control-label">{t.phaseLabel}</span>
+      {#each DEMO.data as q}
+        <button class="button secondary phase-toggle" aria-pressed={(errors.z & (1 << q)) !== 0} aria-label={fill(t.zButton, { qubit: t.data[q] })} onclick={() => fault("z", q)}>{t.zFault} · {t.data[q]}</button>
+      {/each}
+    </div>
     <div class="encoded-state">
       <span class="eyebrow">{t.components}</span>
       <div class="state-branches">
@@ -197,6 +197,7 @@
     <p class="side-note">{t.fidelityNote}</p>
     <details class="science">
       <summary>{t.scienceTitle}</summary>
+      <p class="tablet-context">{t.lead}</p>
       <p>{t.encoding}</p>
       <p>{t.syndromeScience}</p>
       <p>{t.limit}</p>
@@ -208,6 +209,8 @@
 
 <style>
   .correction-lab { min-width: 0; }
+  .bench { container: correction-bench / inline-size; }
+  .tablet-context { display: none; }
   .lab-side { grid-template-columns: minmax(0, 1fr); }
   .readout { display: grid; gap: .4rem; }
   .readout > span { color: var(--muted); font-size: .77rem; }
@@ -218,7 +221,7 @@
   .bench-heading { margin-top: 1.4rem; }
   .bench-heading h3 { margin: 0 0 .45rem; font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.3; }
   .bench-heading p { color: var(--muted); font-size: .9rem; line-height: 1.55; margin: 0 0 .9rem; }
-  .repetition-code { position: relative; width: 100%; aspect-ratio: 640 / 290; margin: .6rem 0 1rem; }
+  .repetition-code { position: relative; width: 100%; max-width: 600px; aspect-ratio: 640 / 290; margin: .6rem auto 1rem; }
   .repetition-code svg { display: block; width: 100%; height: auto; overflow: visible; }
   .mobile-repetition { display: none; }
   .section-label { fill: var(--muted); font-size: 17px; }
@@ -271,12 +274,12 @@
   .fidelity-meter { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; margin: -.25rem 0 .5rem; }
   .fidelity-meter span { display: block; height: 100%; background: var(--teal); transition: width 180ms ease-out; }
   .science p { font-size: .78rem; line-height: 1.6; margin: .8rem 0; }
-  @media (max-width: 800px), (pointer: coarse) and (max-width: 1050px) {
+  @media (max-width: 1180px), (any-pointer: coarse) {
     .resources > div > span, .side-note, .syndrome-readout > p { font-size: .875rem; }
     .resources > div { min-width: 0; }
     .resources > div > span { overflow-wrap: anywhere; }
   }
-  @media (max-width: 800px) {
+  @container correction-bench (max-width: 560px) {
     .repetition-code { display: none; }
     .mobile-repetition { display: block; max-width: 30rem; margin: 1rem auto; }
     .mobile-code-label { margin: 0 0 .8rem; font-size: .875rem; line-height: 1.45; color: var(--muted); text-align: center; }
@@ -302,6 +305,24 @@
     .state-branches { flex-direction: column; }
     .branch { min-width: 0; }
     .branch strong { white-space: normal; }
+  }
+  @media (min-width: 740px) and (max-width: 1180px), (min-width: 740px) and (any-pointer: coarse) {
+    .bench-heading { margin-top: .8rem; }
+    .bench-heading p { display: none; }
+    .tablet-context { display: block; }
+    .input-controls .control-label { width: auto; font-size: .875rem; }
+    .mobile-repetition { margin-block: .5rem; }
+    .mobile-code-links { height: 36px; }
+    .mobile-check { grid-template-columns: minmax(0, 1fr) 44px; column-gap: .35rem; row-gap: .15rem; align-items: center; padding-inline: .5rem; }
+    .mobile-check > strong { grid-column: 1; grid-row: 1; justify-self: start; justify-content: flex-start; }
+    .mobile-check-pair { grid-column: 1; grid-row: 2; justify-self: start; }
+    .mobile-check output { grid-column: 2; grid-row: 1 / 3; }
+    .action-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .65rem; }
+    .action-controls .button { min-height: 56px; padding: .45rem .3rem; font-size: .875rem; }
+    .action-status { margin-block: .5rem .75rem; font-size: .875rem; }
+    .action-status:empty { display: none; }
+    .phase-toggle { min-height: 48px; font-size: .875rem; }
+    .phase-controls { margin-top: .8rem; }
   }
   @media (max-width: 420px) {
     .input-controls .control-label { width: 100%; }

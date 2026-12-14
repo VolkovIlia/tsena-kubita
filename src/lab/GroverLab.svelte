@@ -46,6 +46,15 @@
   <section class="bench grover-bench" aria-label={t.bench}>
     <div class="bench-top"><p class="eyebrow">{t.bench}</p><span class="readout">N = {n}</span></div>
     <p class="muted small">{t.chooseTarget}</p>
+    <div class="iteration-actions">
+      <div class="control-row"><button class="button primary" onclick={step}>{t.step}</button><button class="button secondary" onclick={measure}>{t.measure}</button></div>
+      <div class="control-row small-actions"><button class="button secondary" onclick={undo}>{t.undo}</button><button class="button secondary" onclick={reset}>{t.reset}</button></div>
+    </div>
+    <div class="result-strip">
+      <div><span>{t.iterations}</span><strong>{k}</strong></div>
+      <div><span>{t.probability}</span><strong>{percentage(chance)}</strong></div>
+      <div><span>{t.measured}</span><strong>{collapsed === null ? t.none : collapsed.toString(2).padStart(Math.log2(n), "0")}</strong></div>
+    </div>
     <div class="answers" style:--columns={n === 4 ? 4 : 4}>
       {#each amps as amplitude, i}
         <button class="answer" class:target={i === target} class:measured={i === collapsed} aria-pressed={i === target} aria-label={t.target + " " + i + ". " + t.amplitude + " " + amplitude.toFixed(3) + ". " + percentage(amplitude ** 2)} onclick={() => choose(i)}>
@@ -57,23 +66,16 @@
       {/each}
     </div>
     <p class="muted small">{t.barHint}</p>
-    <div class="result-strip">
-      <div><span>{t.iterations}</span><strong>{k}</strong></div>
-      <div><span>{t.probability}</span><strong>{percentage(chance)}</strong></div>
-      <div><span>{t.measured}</span><strong>{collapsed === null ? t.none : collapsed.toString(2).padStart(Math.log2(n), "0")}</strong></div>
-    </div>
-    <div class="control-row"><button class="button primary" onclick={step}>{t.step}</button><button class="button secondary" onclick={measure}>{t.measure}</button></div>
-    <div class="control-row small-actions"><button class="button secondary" onclick={undo}>{t.undo}</button><button class="button secondary" onclick={reset}>{t.reset}</button></div>
-    <p class="narrator" role="status">{note}</p>
   </section>
   <aside class="lab-side">
     <div class="controls">
       <label class="control-label">{t.size}<select value={n} onchange={(e) => resize(Number(e.currentTarget.value))}>{#each config.sizes as size}<option value={size}>{size}</option>{/each}</select></label>
-      <div class="insight"><h3>{t.taskTitle}</h3><p>{t.task}</p></div>
       <button class="button secondary" onclick={batch}>{t.batch} · {config.sampleSize}</button>
       <p class="readout">{total ? counts[target] + " " + t.successes + " / " + total + " " + t.shots : t.empty}</p>
       <p class="muted small">{t.seriesNote}</p>
     </div>
+    <p class="narrator" role="status">{note}</p>
+    <div class="insight"><h3>{t.taskTitle}</h3><p>{t.task}</p></div>
     <div class="insight"><h3>{t.whyTitle}</h3><p>{t.why}</p><p>{t.oracle}</p></div>
   </aside>
 </div>
@@ -93,6 +95,7 @@
   .answer.target .amplitude-bar { background: var(--purple); }.target-star { position: absolute; right: 6px; top: 6px; color: var(--purple); font-size: .7rem; }
   .result-strip { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; padding: 20px 0; margin-top: 8px; border-top: 1px solid var(--line); }
   .result-strip span { display: block; font-size: .7rem; color: var(--muted); }.result-strip strong { display: block; font-size: 1.6rem; font-weight: 550; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .iteration-actions { margin-top: 1rem; }
   .small-actions { margin-top: 8px; }.small-actions button { font-size: .78rem; }
   .narrator { margin-top: 20px; font-size: .9rem; min-height: 3em; }
   @media (max-width: 560px) {
@@ -114,6 +117,24 @@
     select { width: 100%; min-width: 0; min-height: 48px; font-size: 1rem; }
     .small, .narrator { font-size: .9375rem; }
     .science summary { min-height: 48px; padding-block: .65rem; font-size: .9375rem; }
+  }
+  @media (min-width: 740px) and (max-width: 1180px) {
+    .bench-top { align-items: baseline; gap: .75rem; }
+    .small { font-size: .875rem; line-height: 1.4; }
+    .iteration-actions { margin-top: .75rem; }
+    .iteration-actions .control-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .grover-lab .button { min-height: 44px; padding: .6rem .5rem; font-size: .875rem; }
+    .answers { gap: 8px; margin: 12px 0; }
+    .answer { grid-template-columns: minmax(0, 1fr) 24px; grid-template-rows: auto auto; justify-items: start; gap: 4px; min-height: 74px; padding: 6px; }
+    .answer-number { grid-column: 1; grid-row: 1; align-self: end; font-size: .875rem; line-height: 1.2; }
+    .answer-probability { grid-column: 1; grid-row: 2; align-self: start; font-size: .875rem; line-height: 1.2; }
+    .amplitude-well { grid-column: 2; grid-row: 1 / 3; height: 60px; }
+    .target-star { top: 3px; right: 3px; }
+    .result-strip { gap: 10px; padding: 8px 0; }
+    .result-strip span { font-size: .875rem; line-height: 1.25; }
+    .result-strip strong { font-size: 1.25rem; line-height: 1.3; margin-top: 2px; }
+    .controls { gap: .65rem; }
+    .narrator { margin-top: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .amplitude-bar { transition: none; } }
 </style>

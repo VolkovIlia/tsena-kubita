@@ -26,10 +26,10 @@
     <p>Настоящий интерфейс игры в окне заданной ширины. Этот стенд проверяет CSS-компоновку и размеры элементов; он не эмулирует устройство, Safari, сенсорный ввод или экранную клавиатуру.</p>
     <div class="toolbar">
       <label>Ширина окна
-        <select id="width"><option>320</option><option>360</option><option selected>390</option><option>430</option><option>768</option><option>1024</option></select>
+        <select id="width"><option>320</option><option>360</option><option selected>390</option><option>430</option><option>600</option><option>768</option><option>820</option><option>834</option><option>1024</option><option>1180</option><option>1366</option></select>
       </label>
       <label>Высота окна
-        <select id="height"><option>640</option><option selected>780</option><option>900</option></select>
+        <select id="height"><option>640</option><option>680</option><option>768</option><option selected>780</option><option>900</option><option>1024</option><option>1180</option><option>1194</option></select>
       </label>
       <label>Страница
         <select id="scene">
@@ -45,14 +45,16 @@
       <a href="./">Открыть игру отдельно</a>
     </div>
     <output id="metrics" aria-live="polite">Загрузка игры…</output>
+    <output id="layout"></output>
     <details><summary>Элементы управления меньше 44 × 44 px</summary><div id="targets">Проверка после загрузки.</div></details>
-    <div class="stage"><iframe id="screen" title="Игра в окне смартфона" width="390" height="780"></iframe></div>
+    <div class="stage"><iframe id="screen" title="Игра в окне смартфона или планшета" width="390" height="780"></iframe></div>
     <script type="module">
       const screen = document.querySelector('#screen');
       const width = document.querySelector('#width');
       const height = document.querySelector('#height');
       const scene = document.querySelector('#scene');
       const metrics = document.querySelector('#metrics');
+      const layout = document.querySelector('#layout');
       const targets = document.querySelector('#targets');
       let landscape = false;
       let observer;
@@ -76,6 +78,12 @@
           }
         }
         metrics.textContent = `Окно: ${win.innerWidth} × ${win.innerHeight} CSS px; ширина содержимого: ${viewport} px; горизонтальное переполнение: ${overflow} px; небольших целей управления: ${small.length}.`;
+        const active = doc.querySelector('.experiment-page:not([hidden])');
+        const bench = active?.querySelector('.lab-grid > .bench')?.getBoundingClientRect();
+        const side = active?.querySelector('.lab-side')?.getBoundingClientRect();
+        layout.textContent = bench && side
+          ? `Панель модели: ${Math.round(bench.width)} × ${Math.round(bench.height)} px; боковая панель: ${Math.round(side.width)} px; компоновка: ${Math.abs(bench.top - side.top) < 2 && side.left > bench.left ? 'рядом' : 'одна колонка'}. Высота всей панели включает её подписи и результаты.`
+          : '';
         targets.textContent = small.length ? small.join('\n') : 'У видимых кнопок и полей размеры не меньше 44 × 44 px. Встроенные в текст ссылки проверяются отдельно.';
       }
 

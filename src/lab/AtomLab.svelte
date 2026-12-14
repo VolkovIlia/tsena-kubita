@@ -297,56 +297,13 @@
       <button class="button secondary" onclick={() => prepare()}>{t.atom.prepare}</button>
     </div>
     <p class="status" role="status">{status}</p>
+    {#if last}
+      <div class="last-record"><span>{t.atom.recordedResult} <strong>{last.recorded === "lost" ? t.common.lost : last.recorded}</strong></span><span>{t.atom.physicalResult} <strong>{last.physical ?? "—"}</strong></span></div>
+      {#if last.physical !== null && last.recorded !== last.physical}<p class="record-warning">{t.atom.recordMismatch}</p>{/if}
+    {/if}
+    <details class="tablet-stage-notes"><summary>{t.atom.stages[stage].title}</summary><p>{t.atom.stages[stage].body}</p></details>
 
-    <div class="state-strip">
-      <section class="live-state" aria-label={t.atom.current}>
-        <div class="state-title"><span>{t.atom.current}</span><strong>{alive ? "⁸⁷Rb" : "∅"}</strong></div>
-        {#if alive}
-          <svg class="bloch-mini" viewBox="250 182 140 130" aria-label={t.atom.vector} role="img">
-            <circle class="bloch-outline" cx="320" cy="247" r="50" />
-            <ellipse class="bloch-outline" cx="320" cy="247" rx="50" ry="15" />
-            <path class="bloch-axes" d="M265 247H375M320 190V303M292 230L348 264" />
-            <line class="bloch-vector" x1="320" y1="247" x2={arrow.x} y2={arrow.y} />
-            <circle class="bloch-point" cx={arrow.x} cy={arrow.y} r="4" />
-          </svg>
-          <div class="coordinates readout">x {fmt(atomState.x)}<span>y {fmt(atomState.y)}</span>z {fmt(atomState.z)}</div>
-        {:else}<p class="absent-note">{t.atom.noAtomHint}</p>{/if}
-        <p class="microcopy">{t.atom.vectorHint}</p>
-      </section>
-      <section class="recipe-preview" aria-label={t.atom.recipe}>
-        <div class="state-title"><span>{t.atom.recipe}</span></div>
-        <p class="microcopy">{t.atom.expected}</p>
-        {#each [{ key: "zero", label: t.common.zero, color: "var(--teal)" }, { key: "one", label: t.common.one, color: "var(--purple)" }, { key: "lost", label: t.common.lost, color: "var(--muted)" }] as outcome}
-          {@const p = distribution[outcome.key as keyof typeof distribution]}
-          <div class="probability-row" style:--outcome={outcome.color}><span>{outcome.label}</span><div class="probability-track"><i style:width={`${p * 100}%`}></i></div><output>{pct(p)}</output></div>
-        {/each}
-        <p class="microcopy">{t.atom.previewHint}</p>
-      </section>
-    </div>
 
-    <section class="series">
-      <div class="series-heading"><h3>{t.atom.countsTitle}</h3><span>{total > 0 ? fmt(total) : "—"}</span></div>
-      <div class="series-counts readout">
-        <div><span>{t.common.zero}</span><strong>{fmt(counts.zero)}</strong></div>
-        <div><span>{t.common.one}</span><strong>{fmt(counts.one)}</strong></div>
-        <div><span>{t.common.lost}</span><strong>{fmt(counts.lost)}</strong></div>
-      </div>
-      <button class="button secondary batch-button" onclick={measureBatch}>{t.atom.batch(fmt(defaults.batchShots))}</button>
-      <p class="microcopy">{t.atom.batchHint}</p>
-      {#if last}
-        <div class="last-record"><span>{t.atom.recordedResult} <strong>{last.recorded === "lost" ? t.common.lost : last.recorded}</strong></span><span>{t.atom.physicalResult} <strong>{last.physical ?? "—"}</strong></span></div>
-        {#if last.physical !== null && last.recorded !== last.physical}<p class="record-warning">{t.atom.recordMismatch}</p>{/if}
-      {/if}
-    </section>
-
-    <details class="science">
-      <summary>{t.common.scientific}</summary>
-      <p class="formula">{t.atom.equation}</p>
-      <p>{t.atom.exactScope}</p><p>{t.atom.readoutScope}</p><p>{t.atom.apparatusScope}</p>
-      <p>{t.atom.frequencyCaption}: {precise.format(RB_APPARATUS.hyperfineFrequencyHz.value / 1e9)} {t.common.ghz}. {t.atom.frequencyHint}</p>
-      <h3>{t.common.sources}</h3>
-      <ul>{#each sources as source}<li><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>{/each}</ul>
-    </details>
   </section>
 
   <aside class="lab-side">
@@ -379,7 +336,63 @@
   </aside>
 </div>
 
+<div class="atom-observations">
+  <div class="state-strip">
+    <section class="live-state" aria-label={t.atom.current}>
+      <div class="state-title"><span>{t.atom.current}</span><strong>{alive ? "⁸⁷Rb" : "∅"}</strong></div>
+      {#if alive}
+        <svg class="bloch-mini" viewBox="250 182 140 130" aria-label={t.atom.vector} role="img">
+          <circle class="bloch-outline" cx="320" cy="247" r="50" />
+          <ellipse class="bloch-outline" cx="320" cy="247" rx="50" ry="15" />
+          <path class="bloch-axes" d="M265 247H375M320 190V303M292 230L348 264" />
+          <line class="bloch-vector" x1="320" y1="247" x2={arrow.x} y2={arrow.y} />
+          <circle class="bloch-point" cx={arrow.x} cy={arrow.y} r="4" />
+        </svg>
+        <div class="coordinates readout">x {fmt(atomState.x)}<span>y {fmt(atomState.y)}</span>z {fmt(atomState.z)}</div>
+      {:else}<p class="absent-note">{t.atom.noAtomHint}</p>{/if}
+      <p class="microcopy">{t.atom.vectorHint}</p>
+    </section>
+    <section class="recipe-preview" aria-label={t.atom.recipe}>
+      <div class="state-title"><span>{t.atom.recipe}</span></div>
+      <p class="microcopy">{t.atom.expected}</p>
+      {#each [{ key: "zero", label: t.common.zero, color: "var(--teal)" }, { key: "one", label: t.common.one, color: "var(--purple)" }, { key: "lost", label: t.common.lost, color: "var(--muted)" }] as outcome}
+        {@const p = distribution[outcome.key as keyof typeof distribution]}
+        <div class="probability-row" style:--outcome={outcome.color}><span>{outcome.label}</span><div class="probability-track"><i style:width={`${p * 100}%`}></i></div><output>{pct(p)}</output></div>
+      {/each}
+      <p class="microcopy">{t.atom.previewHint}</p>
+    </section>
+  </div>
+
+  <section class="series">
+    <div class="series-heading"><h3>{t.atom.countsTitle}</h3><span>{total > 0 ? fmt(total) : "—"}</span></div>
+    <div class="series-counts readout">
+      <div><span>{t.common.zero}</span><strong>{fmt(counts.zero)}</strong></div>
+      <div><span>{t.common.one}</span><strong>{fmt(counts.one)}</strong></div>
+      <div><span>{t.common.lost}</span><strong>{fmt(counts.lost)}</strong></div>
+    </div>
+    <button class="button secondary batch-button" onclick={measureBatch}>{t.atom.batch(fmt(defaults.batchShots))}</button>
+    <p class="microcopy">{t.atom.batchHint}</p>
+
+  </section>
+</div>
+
+<details class="science">
+  <summary>{t.common.scientific}</summary>
+  <p class="formula">{t.atom.equation}</p>
+  <p>{t.atom.exactScope}</p><p>{t.atom.readoutScope}</p><p>{t.atom.apparatusScope}</p>
+  <p>{t.atom.frequencyCaption}: {precise.format(RB_APPARATUS.hyperfineFrequencyHz.value / 1e9)} {t.common.ghz}. {t.atom.frequencyHint}</p>
+  <h3>{t.common.sources}</h3>
+  <ul>{#each sources as source}<li><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>{/each}</ul>
+</details>
+
 <style>
+  .atom-observations { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; margin-top:24px; }
+  .atom-observations > .state-strip,.atom-observations > .series { min-width:0; margin:0; padding:20px; background:var(--panel); border:1px solid var(--line); border-radius:9px; }
+  .atom-observations .state-strip { grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); }
+  .atom-observations .series { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:10px 24px; }
+  .atom-observations .series-heading,.atom-observations .series > .microcopy { grid-column:1 / -1; }
+  .atom-observations .series-counts { margin:8px 0; }.atom-observations .series > .microcopy { margin-top:0; }
+  .tablet-stage-notes { display:none; }
   .mobile-apparatus { display:none; }
   .mobile-trap-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:.84rem; color:var(--muted); }
   .mobile-trap-heading strong { color:var(--amber); font-size:1.05rem; font-weight:550; }
@@ -492,7 +505,33 @@
   .basis-buttons button { font-size:.76rem; }
   .basis-buttons .active { border-color:var(--teal); color:var(--teal); background:var(--panel); }
   .science h3 { margin:18px 0 12px; }
+  @media (min-width:740px) and (max-width:1180px) {
+    .bench-top { margin-bottom:12px; }.apparatus-note { font-size:.75rem; }
+    .stage-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; overflow:visible; padding-bottom:10px; }
+    .stage-tabs button { display:flex; align-items:center; gap:6px; min-height:44px; min-width:0; padding:8px 6px; font-size:.82rem; line-height:1.4; text-align:left; }.stage-tabs button span { margin:0; font-size:.65rem; flex:none; }
+    .atom-apparatus { display:none; }.mobile-apparatus { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:8px 12px; margin:12px 0; }
+    .mobile-trap-heading { grid-column:1 / -1; font-size:.82rem; }.mobile-hardware { grid-column:1; grid-row:2; align-self:center; max-width:none; margin:0; }
+    .mobile-device-labels { grid-column:1 / -1; grid-row:3; margin:0; gap:8px; }.mobile-device-labels button { min-height:44px; font-size:.82rem; }.mobile-device-labels > span { font-size:.85rem; }
+    .mobile-levels { grid-column:2; grid-row:2; min-width:0; }.mobile-levels > p { font-size:.8rem; margin-bottom:7px; }
+    .mobile-level { min-height:58px; padding:9px; gap:8px; }.mobile-level-heading { font-size:.82rem; gap:4px 8px; }.mobile-level-heading strong { font-size:.9rem; }
+    .mobile-energy-gap { flex-wrap:wrap; gap:2px 8px; margin:7px 0; padding-left:8px; font-size:.75rem; }.mobile-energy-gap strong { font-size:.82rem; }
+    .stage-explanation { display:none; }.main-actions { margin-top:10px; }.main-actions .button { min-height:44px; padding:.6rem .75rem; font-size:.84rem; }
+    .status { min-height:0; margin:9px 0 10px; font-size:.82rem; line-height:1.5; }
+    .tablet-stage-notes { display:block; margin:0 0 12px; border-top:1px solid var(--line); font-size:.84rem; }
+    .tablet-stage-notes summary { min-height:44px; display:list-item; padding:11px 0; color:var(--teal); cursor:pointer; font-weight:500; }
+    .tablet-stage-notes p { color:var(--muted); line-height:1.6; margin:0 0 12px; }
+    .live-state,.recipe-preview { padding-block:12px; }.live-state { padding-right:12px; }.recipe-preview { padding-left:12px; }
+    .state-title { font-size:.8rem; }.coordinates { font-size:.8rem; }.microcopy { font-size:.8rem !important; }
+    .probability-row { grid-template-columns:46px minmax(0,1fr) 52px; gap:6px; font-size:.78rem; margin:12px 0; }
+    .series { padding-top:16px; }.series-counts { margin:10px 0 12px; }.series-counts span { font-size:.78rem; }
+    .batch-button { min-height:44px; font-size:.85rem; }.last-record { font-size:.78rem; }.science { margin-top:16px; padding-top:10px; }
+    .control-label > span { flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:.84rem; }.control-label output { margin-left:auto; }
+    input[type="range"] { min-height:44px; }.presets button,.basis-buttons button { min-height:44px; font-size:.82rem; }
+  }
   @media (max-width:540px) {
+    .atom-observations > .state-strip,.atom-observations > .series { padding:16px; }
+    .atom-observations .state-strip,.atom-observations .series { grid-template-columns:minmax(0,1fr); }
+    .atom-observations .series { gap:12px; }.atom-observations .series-heading,.atom-observations .series > .microcopy { grid-column:1; }
     .bench-top { margin-bottom:16px; align-items:flex-start; }.apparatus-note { font-size:.75rem; max-width:180px; }
     .stage-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; overflow:visible; }
     .stage-tabs button { display:flex; align-items:center; gap:7px; padding:10px 8px; min-width:0; min-height:48px; font-size:.84rem; text-align:left; line-height:1.4; }
